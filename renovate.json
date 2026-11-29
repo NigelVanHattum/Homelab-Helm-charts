@@ -23,6 +23,13 @@
   "prHourlyLimit": 2,
   "rebaseWhen": "never",
   "ignorePaths": ["charts/paperclip/**"],
+  "postUpgradeTasks": {
+    "description": "Regenerate chart READMEs in Renovate's own commit, with the options helm-docs-pr.yaml uses. Without this, helm-docs-pr pushes a README commit as github-actions[bot] on top: GitHub holds that commit's workflow runs for approval, and Renovate stops updating a branch someone else committed to.",
+    "commands": ["helm-docs --values-file values.yaml --output-file README.md --template-files README.md.gotmpl --chart-search-root ."],
+    "fileFilters": ["charts/*/README.md"],
+    "executionMode": "branch"
+  },
+  "gitIgnoredAuthors": ["github-actions[bot]@users.noreply.github.com"],
   "customManagers": [
     {
       "customType": "regex",
