@@ -1,0 +1,48 @@
+# The parsers NetworkPolicy selects these pods by label and port name; this breaks first if a
+# subchart bump renames either.
+suite: parser pod labels
+templates:
+  - charts/tika/templates/deployment.yaml
+  - charts/gotenberg/templates/deployment.yaml
+  - charts/gotenberg/templates/service.yaml
+  - charts/tika/templates/service.yaml
+release:
+  name: paperless-ngx
+  namespace: paperless-ngx
+tests:
+  - it: selector labels match the rendered pods
+    templates:
+      - charts/tika/templates/deployment.yaml
+      - charts/gotenberg/templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/instance"]
+          value: paperless-ngx
+      - matchRegex:
+          path: spec.template.metadata.labels["app.kubernetes.io/name"]
+          pattern: ^(tika|gotenberg)$
+      - equal:
+          path: spec.template.spec.containers[0].ports[0].name
+          value: http
+
+  # PAPERLESS_GOTENBERG_ENDPOINT defaults to port 80; HOMAAA-719 was it naming 3000.
+  - it: gotenberg Service listens on 80
+    templates:
+      - charts/gotenberg/templates/service.yaml
+    asserts:
+      - equal:
+          path: spec.ports[0].port
+          value: 80
+
+  # PAPERLESS_*_ENDPOINT hosts are built from the same rule; this breaks first if a subchart
+  # bump changes how it names its Service.
+  - it: subchart Services are named <release>-<chart>
+    templates:
+      - charts/tika/templates/service.yaml
+      - charts/gotenberg/templates/service.yaml
+    release:
+      name: docs
+    asserts:
+      - matchRegex:
+          path: metadata.name
+          pattern: ^docs-(tika|gotenberg)$
