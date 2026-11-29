@@ -102,6 +102,16 @@ entries:
     version: 0.1.0
   heimdall:
   - apiVersion: v2
+    appVersion: v2.8.4-ls376
+    created: "2026-11-29T22:15:29.500937664Z"
+    description: A Helm chart for Kubernetes
+    digest: 3ee08ed1e927802991f09a8fac02d5608a9f4338552c51db0a381600c7ee7758
+    name: heimdall
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/heimdall-0.1.4/heimdall-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-11T23:11:12.858246367Z"
     description: A Helm chart for Kubernetes
@@ -397,6 +407,16 @@ entries:
     version: 0.1.0
   jackett:
   - apiVersion: v2
+    appVersion: v0.25.57-ls51
+    created: "2026-11-29T22:15:29.728121882Z"
+    description: A Helm chart for Kubernetes
+    digest: 67e0f14b9a98292aa47f2b7119a011dbb3034ef7cbd2d047919dbb0d105047b2
+    name: jackett
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/jackett-0.1.9/jackett-0.1.9.tgz
+    version: 0.1.9
+  - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-11T23:11:14.11849484Z"
     description: A Helm chart for Kubernetes
@@ -675,6 +695,16 @@ entries:
     version: 0.1.0
   mealie:
   - apiVersion: v2
+    appVersion: v3.31.0
+    created: "2026-11-29T22:15:29.964516091Z"
+    description: A Helm chart for Kubernetes
+    digest: 9dce1879f28112326ff620c09aa148f8118491af769ec7123090c164d9b8c5f3
+    name: mealie
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/mealie-0.2.6/mealie-0.2.6.tgz
+    version: 0.2.6
+  - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-11T23:24:49.881668736Z"
     description: A Helm chart for Kubernetes
@@ -736,6 +766,16 @@ entries:
     version: 0.1.0
   ombi:
   - apiVersion: v2
+    appVersion: v4.53.10-ls279
+    created: "2026-11-29T22:15:30.151950367Z"
+    description: A Helm chart for Kubernetes
+    digest: ceb4dedd4e3cbb249ab0cab3a1a06ae312e13773686f0195fba63ccc6f43f36e
+    name: ombi
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/ombi-0.1.4/ombi-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-11T23:11:14.47578567Z"
     description: A Helm chart for Kubernetes
@@ -776,6 +816,27 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/ombi-0.1.0/ombi-0.1.0.tgz
     version: 0.1.0
   paperclip:
+  - apiVersion: v2
+    appVersion: 2026.1023.0
+    created: "2026-11-29T22:15:30.355919957Z"
+    description: Paperclip - run teams of AI agents as a company. Deploys the app
+      with its own CloudNativePG cluster.
+    digest: 14f274ee173f474efebf69b5dfb4126f39df0889b60fc0b4d140289293004da3
+    home: https://paperclip.ai
+    keywords:
+    - paperclip
+    - ai
+    - agents
+    - orchestration
+    maintainers:
+    - name: NigelVanHattum
+    name: paperclip
+    sources:
+    - https://github.com/paperclipai/paperclip
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/paperclip-0.5.0/paperclip-0.5.0.tgz
+    version: 0.5.0
   - apiVersion: v2
     appVersion: v2026.824.1
     created: "2026-11-11T23:24:50.119550293Z"
@@ -1846,6 +1907,16 @@ entries:
     version: 0.1.0
   prowlarr:
   - apiVersion: v2
+    appVersion: 3.1.0.5799-ls170
+    created: "2026-11-29T22:15:30.604850654Z"
+    description: A Helm chart for Kubernetes
+    digest: d7658330f100af7136ecfe1bdd8b92bdc6535e36b1924da8b2e94b99bc4a5c3f
+    name: prowlarr
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/prowlarr-0.1.5/prowlarr-0.1.5.tgz
+    version: 0.1.5
+  - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-11T23:11:14.831140671Z"
     description: A Helm chart for Kubernetes
@@ -1886,6 +1957,16 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/prowlarr-0.1.0/prowlarr-0.1.0.tgz
     version: 0.1.0
   radarr:
+  - apiVersion: v2
+    appVersion: 7.0.3.10918-ls328
+    created: "2026-11-29T22:15:30.835450721Z"
+    description: A Helm chart for Kubernetes
+    digest: a373621dda6ff9dee674d4b1b39cd785fb6c84c20f56de0c8df5b93d2b36cced
+    name: radarr
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/radarr-0.1.12/radarr-0.1.12.tgz
+    version: 0.1.12
   - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-11T23:11:15.016554702Z"
@@ -1998,6 +2079,16 @@ entries:
     version: 0.1.0
   sonarr:
   - apiVersion: v2
+    appVersion: 4.0.20.3014-ls329
+    created: "2026-11-29T22:15:31.073470008Z"
+    description: A Helm chart for Kubernetes
+    digest: 84e1a9c7158a095964ffee34ae09872eebd34cfc53e30cbf97917b721fede2ee
+    name: sonarr
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/sonarr-0.1.8/sonarr-0.1.8.tgz
+    version: 0.1.8
+  - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-11T23:11:15.195839963Z"
     description: A Helm chart for Kubernetes
@@ -2078,6 +2169,16 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/sonarr-0.1.0/sonarr-0.1.0.tgz
     version: 0.1.0
   tdarr:
+  - apiVersion: v2
+    appVersion: 3.10.00
+    created: "2026-11-29T22:15:31.286395177Z"
+    description: A Helm chart for Kubernetes
+    digest: 6795c047769a21f6be2ca277d5ac161c5d9ff4d280acb861a5eb5f4c5b833ade
+    name: tdarr
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/tdarr-0.1.11/tdarr-0.1.11.tgz
+    version: 0.1.11
   - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-11T23:11:15.485136367Z"
@@ -2219,4 +2320,4 @@ entries:
     urls:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/terraform-mcp-server-0.1.0/terraform-mcp-server-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-29T21:55:42.897480831Z"
+generated: "2026-11-29T22:15:31.286815766Z"
