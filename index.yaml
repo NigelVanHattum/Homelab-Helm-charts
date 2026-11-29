@@ -1412,6 +1412,37 @@ entries:
   plex-management:
   - apiVersion: v2
     appVersion: 1.16.0
+    created: "2026-11-29T22:30:10.647277932Z"
+    dependencies:
+    - condition: prowlarr.enabled
+      name: prowlarr
+      repository: file://../prowlarr
+      version: 0.1.5
+    - condition: sonarr.enabled
+      name: sonarr
+      repository: file://../sonarr
+      version: 0.1.8
+    - condition: radarr.enabled
+      name: radarr
+      repository: file://../radarr
+      version: 0.1.12
+    - condition: ombi.enabled
+      name: ombi
+      repository: file://../ombi
+      version: 0.1.4
+    - condition: tdarr.enabled
+      name: tdarr
+      repository: file://../tdarr
+      version: 0.1.11
+    description: A Helm chart for Kubernetes
+    digest: 8c3776e6d2bd7b6dd76a8d344412a311130038d7aa76e6e4434d763c4a4f9e55
+    name: plex-management
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/plex-management-0.1.18/plex-management-0.1.18.tgz
+    version: 0.1.18
+  - apiVersion: v2
+    appVersion: 1.16.0
     created: "2026-06-06T21:07:02.704268234Z"
     dependencies:
     - condition: prowlarr.enabled
@@ -2320,4 +2351,4 @@ entries:
     urls:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/terraform-mcp-server-0.1.0/terraform-mcp-server-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-29T22:15:31.286815766Z"
+generated: "2026-11-29T22:30:10.647718658Z"
