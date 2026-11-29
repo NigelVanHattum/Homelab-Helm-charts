@@ -1,0 +1,28 @@
+suite: vendored subchart images
+release:
+  name: plex-management
+  namespace: plex-management
+set:
+  prowlarr.enabled: true
+  sonarr.enabled: true
+  radarr.enabled: true
+  ombi.enabled: true
+  tdarr.enabled: true
+tests:
+  # The subcharts are vendored as .tgz under charts/, so they only pick up a fix when they are
+  # re-vendored. Each one falls back to its own appVersion when no image.tag is set; a copy
+  # vendored before that fallback existed would render `latest` here.
+  - it: never renders a latest image from a subchart default
+    templates:
+      - charts/prowlarr/templates/statefulset.yaml
+      - charts/sonarr/templates/statefulset.yaml
+      - charts/radarr/templates/statefulset.yaml
+      - charts/ombi/templates/statefulset.yaml
+      - charts/tdarr/templates/statefulset.yaml
+    asserts:
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: ":latest$"
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: ":$"

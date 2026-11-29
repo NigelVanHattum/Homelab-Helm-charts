@@ -1,18 +1,18 @@
 dependencies:
 - name: prowlarr
   repository: file://../prowlarr
-  version: 0.1.3
+  version: 0.1.5
 - name: sonarr
   repository: file://../sonarr
-  version: 0.1.6
+  version: 0.1.8
 - name: radarr
   repository: file://../radarr
-  version: 0.1.10
+  version: 0.1.12
 - name: ombi
   repository: file://../ombi
-  version: 0.1.2
+  version: 0.1.4
 - name: tdarr
   repository: file://../tdarr
-  version: 0.1.9
-digest: sha256:ecd793c7f27b47025a82a9032e039b1d750cad77b0e0d34149bdf1a3812c215b
-generated: "2026-06-06T23:03:46.046136+02:00"
+  version: 0.1.11
+digest: sha256:509dd77269ba973aacda0dd58a8443318f3b0b52e2ebb1aec630eea9ad3196ab
+generated: "2026-11-29T23:22:16.109613+01:00"
