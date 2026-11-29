@@ -295,10 +295,13 @@ affinity: {}
 # Values forwarded to the gotenberg subchart (rendered only when
 # `paperless.gotenberg.enabled` is true).
 gotenberg:
-  testImage:
-    # -- Tag for the gotenberg subchart's helm test pod image. Pinned to the same busybox
-    # release this chart's own test hook uses; the subchart defaults to `latest`.
-    tag: "1.37.0"
+  image:
+    # -- Gotenberg image tag. Pinned here rather than left to the subchart's appVersion so the
+    # image only moves with a reviewed change. Stay on 8.x: Gotenberg 9 (subchart 2.x) changes
+    # routes and form fields, and paperless-ngx has not been checked against it.
+    tag: "8.40.0"
+    # -- Multi-arch index digest for `gotenberg.image.tag`. Update both together.
+    digest: "sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"
 
 # Values forwarded to the tika subchart (rendered only when
 # `paperless.tika.enabled` is true).
