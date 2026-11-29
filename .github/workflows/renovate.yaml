@@ -6,13 +6,13 @@ on:
     - cron: "17 4 * * 1"
   workflow_dispatch:
 
-# The three scopes PR mode needs, nothing wider: a branch to push, a PR to open,
-# the dependency dashboard issue. contents: write is repo-wide - it is Renovate's
-# own behaviour, not this token, that keeps it on renovate/* branches.
+# GITHUB_TOKEN only checks the repo out. Renovate itself runs on a GitHub App
+# installation token (the "App token" step), for two reasons GITHUB_TOKEN cannot
+# cover: it has no Dependabot alerts permission, so Renovate could not read
+# vulnerability alerts, and GitHub starts no workflow for a PR or push made with
+# it, so Helm CI never ran on a Renovate PR.
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
 
 concurrency:
   group: renovate
@@ -49,13 +49,40 @@ jobs:
           echo "${RENOVATE_SHA256}  ${tarball}" | sha256sum -c -
           npm install -g "./$tarball"
 
+      - name: Install helm-docs
+        # Same pinned release and checksum as helm-docs-pr.yaml, for the
+        # postUpgradeTasks command in renovate.json.
+        run: .github/scripts/install_helm_docs.sh
+
+      - name: App token
+        id: app-token
+        # First-party action, pinned by commit like every other `uses:` here.
+        # Minted last so its one-hour lifetime covers the Renovate run, and scoped
+        # to this repository and to what PR mode needs: a branch to push, a PR to
+        # open, the dependency dashboard issue, Renovate's own commit statuses, and
+        # read access to Dependabot alerts. contents: write is repo-wide - it is
+        # Renovate's own behaviour, not this token, that keeps it on renovate/*
+        # branches. No workflows permission: Dependabot owns the `uses:` pins, and
+        # custom.regex only reaches charts/*. The App must grant at least these, or
+        # this step fails.
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+          permission-statuses: write
+          permission-vulnerability-alerts: read
+
       - name: Renovate
-        # Renovate opens the PR; Helm CI does not run on it, because GitHub
-        # fires no workflow on a PR created with GITHUB_TOKEN. Renovate patch-bumps
-        # Chart.yaml version: itself (bumpVersions in renovate.json); whoever takes
-        # the PR still pushes to its branch, or approves the run, to get the checks.
+        # Renovate opens the PR as the App, so Helm CI and gitleaks run on it like
+        # on any other PR, and Renovate patch-bumps Chart.yaml version: itself
+        # (bumpVersions in renovate.json). The commit author is autodetected from
+        # the token as <app-slug>[bot].
         env:
-          RENOVATE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RENOVATE_TOKEN: ${{ steps.app-token.outputs.token }}
           RENOVATE_PLATFORM: github
           RENOVATE_AUTODISCOVER: "false"
           RENOVATE_REPOSITORIES: ${{ github.repository }}
@@ -65,4 +92,6 @@ jobs:
           # checkout ran with persist-credentials: false, so there is no git
           # credential to push with; commits go through the API instead.
           RENOVATE_PLATFORM_COMMIT: "enabled"
+          # postUpgradeTasks may run this one helm-docs invocation and nothing else.
+          RENOVATE_ALLOWED_COMMANDS: '["^helm-docs --values-file values\\.yaml --output-file README\\.md --template-files README\\.md\\.gotmpl --chart-search-root \\.$"]'
         run: renovate
