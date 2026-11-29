@@ -70,10 +70,9 @@ on both paths.
 
 ## Tika and Gotenberg
 
-Both default to `enabled: true` and the chart deploys neither. The endpoints then point at
-`<release>-tika` and `<release>-gotenberg`, Services this chart never creates. Either turn them
-off, or run those workloads separately and point `paperless.tika.url` / `paperless.gotenberg.url`
-at them.
+Both default to `enabled: true` and deploy as subcharts. Neither authenticates callers, so
+`networkPolicy.parsers.enabled` (default `true`) renders a NetworkPolicy that admits only the
+Paperless pod to them. Set it to `false` if another workload needs the parsers.
 
 {{ template "chart.requirementsSection" . }}
 

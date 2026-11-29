@@ -3,7 +3,8 @@
 # Declare variables to be passed into your templates.
 image:
   pullPolicy: IfNotPresent
-  # Overrides the image tag whose default is the chart appVersion.
+  # -- Required, no default: upstream publishes only the moving `dev` and `latest` tags, so the
+  # digest is the whole pin. Set it as `<tag>@sha256:<digest>`; an empty value fails the render.
   tag: ""
 
 imagePullSecrets: []

@@ -93,3 +93,29 @@ only ever goes into a Secret - never into an env value in the pod spec.
 {{- printf `{"openid_connect": {"OAUTH_PKCE_ENABLED": true, "APPS": [{"provider_id": "authentik", "name": "authentik", "client_id": "%s", "secret": "%s", "settings": {"server_url": "%s", "fetch_userinfo": true}}], "SCOPE": ["openid", "profile", "email"]}}` .Values.paperless.authentik.clientId .Values.paperless.authentik.clientSecret $serverUrl -}}
 {{- end }}
 
+
+{{/*
+A parser subchart's app.kubernetes.io/name and Service name, mirroring the
+subchart's own name/fullname helpers. The subchart's values are not merged
+into this scope, so only what the user set under tika: / gotenberg: is seen.
+
+  {{ include "paperless-ngx.parserName" (dict "root" . "chart" "tika") }}
+*/}}
+{{- define "paperless-ngx.parserName" -}}
+{{- $values := get .root.Values .chart | default dict -}}
+{{- default .chart $values.nameOverride | trunc 63 | trimSuffix "-" -}}
+{{- end }}
+
+{{- define "paperless-ngx.parserFullname" -}}
+{{- $values := get .root.Values .chart | default dict -}}
+{{- if $values.fullnameOverride -}}
+{{- $values.fullnameOverride | trunc 63 | trimSuffix "-" -}}
+{{- else -}}
+{{- $name := default .chart $values.nameOverride -}}
+{{- if contains $name .root.Release.Name -}}
+{{- .root.Release.Name | trunc 63 | trimSuffix "-" -}}
+{{- else -}}
+{{- printf "%s-%s" .root.Release.Name $name | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+{{- end -}}
+{{- end }}

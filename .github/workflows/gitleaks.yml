@@ -3,7 +3,10 @@ name: gitleaks
 on:
   pull_request:
     branches: [master]
-  # master has no ruleset, so commits can land without a PR; this scans them after the fact.
+  # The master ruleset requires a PR from everyone except the docs App, which pushes the
+  # regenerated READMEs from release.yaml; this scans pushes to master after the fact. Those
+  # README commits carry [skip ci], so they skip this scan: helm-docs renders them from
+  # Chart.yaml, values.yaml and README.md.gotmpl, which were scanned in their own PR.
   push:
     branches: [master]
 
