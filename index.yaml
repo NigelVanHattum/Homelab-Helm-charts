@@ -600,6 +600,27 @@ entries:
     version: 1.17.0-develop
   mailflow:
   - apiVersion: v2
+    appVersion: 4.5.1
+    created: "2026-11-29T21:27:10.660814215Z"
+    description: A Helm chart for MailFlow - a self-hosted, unified webmail client
+    digest: 7ad649fc40124dddc7767d62eac509f487c92c54c0940a9a057e6d48287473bf
+    home: https://github.com/maathimself/mailflow
+    keywords:
+    - mailflow
+    - webmail
+    - email
+    - imap
+    - self-hosted
+    maintainers:
+    - name: NigelVanHattum
+    name: mailflow
+    sources:
+    - https://github.com/maathimself/mailflow
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/mailflow-0.2.1/mailflow-0.2.1.tgz
+    version: 0.2.1
+  - apiVersion: v2
     appVersion: 4.4.0
     created: "2026-11-12T22:08:07.35935623Z"
     description: A Helm chart for MailFlow - a self-hosted, unified webmail client
@@ -2147,4 +2168,4 @@ entries:
     urls:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/terraform-mcp-server-0.1.0/terraform-mcp-server-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-29T19:43:27.951806304Z"
+generated: "2026-11-29T21:27:10.660966663Z"
