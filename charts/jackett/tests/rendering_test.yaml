@@ -27,7 +27,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: lscr.io/linuxserver/jackett:v0.24.3081-ls40
+          value: lscr.io/linuxserver/jackett:v0.25.57-ls51
 
   - it: honours an explicit image tag
     templates:

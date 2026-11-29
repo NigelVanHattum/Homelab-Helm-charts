@@ -27,7 +27,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: lscr.io/linuxserver/heimdall:v2.8.4-ls374
+          value: lscr.io/linuxserver/heimdall:v2.8.4-ls376
 
   - it: honours an explicit image tag
     templates:

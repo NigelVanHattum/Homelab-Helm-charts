@@ -27,7 +27,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: lscr.io/linuxserver/radarr:6.4.4.10685-ls325
+          value: lscr.io/linuxserver/radarr:7.0.3.10918-ls328
 
   - it: honours an explicit image tag
     templates:
