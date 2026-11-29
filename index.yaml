@@ -978,6 +978,26 @@ entries:
   paperless-ngx:
   - apiVersion: v2
     appVersion: 3.4.2
+    created: "2026-11-29T19:43:27.951672572Z"
+    dependencies:
+    - condition: paperless.tika.enabled
+      name: tika
+      repository: https://apache.jfrog.io/artifactory/tika
+      version: 3.2.2
+    - condition: paperless.gotenberg.enabled
+      name: gotenberg
+      repository: https://maikumori.github.io/helm-charts
+      version: 1.18.0
+    description: A Helm chart for Paperless-ngx - A community-supported open-source
+      document management system
+    digest: f326335556c60317247425d1b3d7f580053c3283e2e8c727135d3c72f51661fc
+    name: paperless-ngx
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/paperless-ngx-1.4.1/paperless-ngx-1.4.1.tgz
+    version: 1.4.1
+  - apiVersion: v2
+    appVersion: 3.4.2
     created: "2026-11-29T19:09:03.135949181Z"
     dependencies:
     - condition: paperless.tika.enabled
@@ -2127,4 +2147,4 @@ entries:
     urls:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/terraform-mcp-server-0.1.0/terraform-mcp-server-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-29T19:09:03.136110786Z"
+generated: "2026-11-29T19:43:27.951806304Z"
