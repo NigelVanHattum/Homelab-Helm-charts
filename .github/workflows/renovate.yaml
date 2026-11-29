@@ -49,11 +49,6 @@ jobs:
           echo "${RENOVATE_SHA256}  ${tarball}" | sha256sum -c -
           npm install -g "./$tarball"
 
-      - name: Install helm-docs
-        # Same pinned release and checksum as helm-docs-pr.yaml, for the
-        # postUpgradeTasks command in renovate.json.
-        run: .github/scripts/install_helm_docs.sh
-
       - name: App token
         id: app-token
         # First-party action, pinned by commit like every other `uses:` here.
@@ -92,6 +87,4 @@ jobs:
           # checkout ran with persist-credentials: false, so there is no git
           # credential to push with; commits go through the API instead.
           RENOVATE_PLATFORM_COMMIT: "enabled"
-          # postUpgradeTasks may run this one helm-docs invocation and nothing else.
-          RENOVATE_ALLOWED_COMMANDS: '["^helm-docs --values-file values\\.yaml --output-file README\\.md --template-files README\\.md\\.gotmpl --chart-search-root \\.$"]'
         run: renovate

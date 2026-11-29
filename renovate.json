@@ -3,7 +3,7 @@
   "extends": ["config:recommended"],
   "description": [
     "Self-hosted in .github/workflows/renovate.yaml, PR mode. Merging a chart PR publishes that chart's release, so a PR here is never automerged and never carries more than one chart.",
-    "chart-releaser publishes nothing unless a chart's own version: moves, so bumpVersions below patch-bumps that chart's Chart.yaml version: in the same PR, once per branch even when a grouped PR touches both Chart.yaml and values.yaml. To release as minor or major instead, push your own version: commit over it. Renovate runs as a GitHub App (see the workflow), so Helm CI runs on its PRs without a push.",
+    "chart-releaser publishes nothing unless a chart's own version: moves, so bumpVersions below patch-bumps that chart's Chart.yaml version: in the same PR, once per branch even when a grouped PR touches both Chart.yaml and values.yaml. To release as minor or major instead, push your own version: commit over it. Renovate runs as a GitHub App (see the workflow), so Helm CI runs on its PRs without a push. Its PRs leave README.md alone: helm-docs-pr.yaml skips them, and release.yaml regenerates the READMEs on master after the merge, before packaging.",
     "Only the custom regex manager runs. github-actions pins stay with Dependabot (.github/dependabot.yml) so the two bots cannot open the same PR, and the native helm managers would reach the charts' subchart dependencies and the 10 charts tracking tag: latest, neither of which this covers.",
     "Both limits are 2: at most two open Renovate PRs, and one weekly run opens at most two. Anything further waits on the dependency dashboard until a PR is merged or closed, because every one of these PRs needs a review, and merging it releases a chart."
   ],
@@ -23,13 +23,6 @@
   "prHourlyLimit": 2,
   "rebaseWhen": "never",
   "ignorePaths": ["charts/paperclip/**"],
-  "postUpgradeTasks": {
-    "description": "Regenerate chart READMEs in Renovate's own commit, with the options helm-docs-pr.yaml uses. Without this, helm-docs-pr pushes a README commit as github-actions[bot] on top: GitHub holds that commit's workflow runs for approval, and Renovate stops updating a branch someone else committed to.",
-    "commands": ["helm-docs --values-file values.yaml --output-file README.md --template-files README.md.gotmpl --chart-search-root ."],
-    "fileFilters": ["charts/*/README.md"],
-    "executionMode": "branch"
-  },
-  "gitIgnoredAuthors": ["github-actions[bot]@users.noreply.github.com"],
   "customManagers": [
     {
       "customType": "regex",
