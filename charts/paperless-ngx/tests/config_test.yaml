@@ -97,11 +97,9 @@ tests:
           path: data["db-password"]
 
   # ---- Tika / Gotenberg ----
-  # Both default to enabled, and the chart deploys neither: the endpoints point
-  # at <release>-tika and <release>-gotenberg, Services this chart never
-  # creates. Out of the box Paperless is wired to two hosts that do not resolve.
-  # Turn them off, or run those workloads separately and point the urls at them.
-  - it: wires Tika and Gotenberg by default at services the chart does not create
+  # Both default to enabled and deploy as subcharts; the endpoints point at
+  # their Services' ports.
+  - it: wires Tika and Gotenberg by default at the subchart Services
     templates:
       - templates/statefulset.yaml
     asserts:
@@ -114,7 +112,57 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: PAPERLESS_GOTENBERG_ENDPOINT
-            value: http://paperless-ngx-gotenberg:3000
+            value: http://paperless-ngx-gotenberg:80
+
+  - it: follows a non-default gotenberg Service port
+    templates:
+      - templates/statefulset.yaml
+    set:
+      gotenberg.service.port: 8080
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_GOTENBERG_ENDPOINT
+            value: http://paperless-ngx-gotenberg:8080
+
+  # The subchart Services are named after the release, not this chart's fullname.
+  - it: points the endpoints at the subchart Services for a release name without the chart name
+    templates:
+      - templates/statefulset.yaml
+    release:
+      name: docs
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_TIKA_ENDPOINT
+            value: http://docs-tika:9998
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_GOTENBERG_ENDPOINT
+            value: http://docs-gotenberg:80
+
+  - it: follows subchart nameOverride and fullnameOverride
+    templates:
+      - templates/statefulset.yaml
+    release:
+      name: docs
+    set:
+      tika.nameOverride: parser
+      gotenberg.fullnameOverride: gb
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_TIKA_ENDPOINT
+            value: http://docs-parser:9998
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_GOTENBERG_ENDPOINT
+            value: http://gb:80
 
   # ---- Authentik OIDC ----
   # The provider document is composed into the chart's Secret, not into an env
@@ -218,4 +266,4 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: PAPERLESS_GOTENBERG_ENDPOINT
-            value: http://paperless-ngx-gotenberg:3000
+            value: http://paperless-ngx-gotenberg:80

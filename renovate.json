@@ -3,9 +3,18 @@
   "extends": ["config:recommended"],
   "description": [
     "Self-hosted in .github/workflows/renovate.yaml, PR mode. Merging a chart PR publishes that chart's release, so a PR here is never automerged and never carries more than one chart.",
-    "Renovate cannot bump a chart's own version:, and chart-releaser publishes nothing without it. Whoever takes a Renovate PR adds that commit by hand; the push is also what runs Helm CI, which GitHub does not start for a PR opened with GITHUB_TOKEN.",
+    "chart-releaser publishes nothing unless a chart's own version: moves, so bumpVersions below patch-bumps that chart's Chart.yaml version: in the same PR, once per branch even when a grouped PR touches both Chart.yaml and values.yaml. To release as minor or major instead, push your own version: commit over it. Renovate runs as a GitHub App (see the workflow), so Helm CI runs on its PRs without a push. Its PRs leave README.md alone: helm-docs-pr.yaml skips them, and release.yaml regenerates the READMEs on master after the merge, before packaging.",
     "Only the custom regex manager runs. github-actions pins stay with Dependabot (.github/dependabot.yml) so the two bots cannot open the same PR, and the native helm managers would reach the charts' subchart dependencies and the 10 charts tracking tag: latest, neither of which this covers.",
-    "Both limits are 2: at most two open Renovate PRs, and one weekly run opens at most two. Anything further waits on the dependency dashboard until a PR is merged or closed, because every one of these PRs costs a hand-written version: commit."
+    "Both limits are 2: at most two open Renovate PRs, and one weekly run opens at most two. Anything further waits on the dependency dashboard until a PR is merged or closed, because every one of these PRs needs a review, and merging it releases a chart."
+  ],
+  "bumpVersions": [
+    {
+      "name": "chart version",
+      "description": "Patch-bump the top-level version: of the chart the update lives in. Anchored to a line start so the indented version: of a dependencies: entry never matches, and appVersion: never does.",
+      "filePatterns": ["{{packageFileDir}}/Chart.yaml"],
+      "matchStrings": ["(?:^|\\n)version:\\s*\"?(?<version>[^\"\\s]+)\"?"],
+      "bumpType": "patch"
+    }
   ],
   "enabledManagers": ["custom.regex"],
   "dependencyDashboard": true,

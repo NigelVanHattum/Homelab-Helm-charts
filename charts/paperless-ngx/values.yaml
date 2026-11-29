@@ -280,6 +280,12 @@ volumeMounts: []
   #   mountPath: "/etc/foo"
   #   readOnly: true
 
+networkPolicy:
+  parsers:
+    # -- Restrict ingress to the Tika and Gotenberg pods to the Paperless pod. Needs a CNI that
+    # enforces NetworkPolicy; Flannel creates the object and ignores it.
+    enabled: true
+
 nodeSelector: {}
 
 tolerations: []

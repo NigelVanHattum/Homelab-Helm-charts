@@ -1,6 +1,6 @@
 # paperless-ngx
 
-![Version: 1.4.0](https://img.shields.io/badge/Version-1.4.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.4.2](https://img.shields.io/badge/AppVersion-3.4.2-informational?style=flat-square)
+![Version: 1.4.2](https://img.shields.io/badge/Version-1.4.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
 
 A Helm chart for Paperless-ngx - A community-supported open-source document management system
 
@@ -69,10 +69,9 @@ on both paths.
 
 ## Tika and Gotenberg
 
-Both default to `enabled: true` and the chart deploys neither. The endpoints then point at
-`<release>-tika` and `<release>-gotenberg`, Services this chart never creates. Either turn them
-off, or run those workloads separately and point `paperless.tika.url` / `paperless.gotenberg.url`
-at them.
+Both default to `enabled: true` and deploy as subcharts. Neither authenticates callers, so
+`networkPolicy.parsers.enabled` (default `true`) renders a NetworkPolicy that admits only the
+Paperless pod to them. Set it to `false` if another workload needs the parsers.
 
 ## Requirements
 
@@ -103,6 +102,7 @@ at them.
 | livenessProbe.httpGet.path | string | `"/"` |  |
 | livenessProbe.httpGet.port | string | `"http"` |  |
 | nameOverride | string | `""` |  |
+| networkPolicy.parsers.enabled | bool | `true` | Restrict ingress to the Tika and Gotenberg pods to the Paperless pod. Needs a CNI that enforces NetworkPolicy; Flannel creates the object and ignores it. |
 | nodeSelector | object | `{}` |  |
 | paperless.authentik.allowSignups | bool | `true` |  |
 | paperless.authentik.applicationSlug | string | `""` |  |
