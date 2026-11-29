@@ -1,6 +1,6 @@
 # paperless-ngx
 
-![Version: 1.4.3](https://img.shields.io/badge/Version-1.4.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
+![Version: 1.5.0](https://img.shields.io/badge/Version-1.5.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
 
 A Helm chart for Paperless-ngx - A community-supported open-source document management system
 
@@ -78,7 +78,7 @@ Paperless pod to them. Set it to `false` if another workload needs the parsers.
 | Repository | Name | Version |
 |------------|------|---------|
 | https://apache.jfrog.io/artifactory/tika | tika | 3.2.2 |
-| https://maikumori.github.io/helm-charts | gotenberg | 1.18.0 |
+| https://maikumori.github.io/helm-charts | gotenberg | 1.31.0 |
 
 ## Values
 
@@ -86,7 +86,8 @@ Paperless pod to them. Set it to `false` if another workload needs the parsers.
 |-----|------|---------|-------------|
 | affinity | object | `{}` |  |
 | fullnameOverride | string | `""` |  |
-| gotenberg.testImage.tag | string | `"1.37.0"` | Tag for the gotenberg subchart's helm test pod image. Pinned to the same busybox release this chart's own test hook uses; the subchart defaults to `latest`. |
+| gotenberg.image.digest | string | `"sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"` | Multi-arch index digest for `gotenberg.image.tag`. Update both together. |
+| gotenberg.image.tag | string | `"8.40.0"` | Gotenberg image tag. Pinned here rather than left to the subchart's appVersion so the image only moves with a reviewed change. Stay on 8.x: Gotenberg 9 (subchart 2.x) changes routes and form fields, and paperless-ngx has not been checked against it. |
 | httpRoute | object | `{"annotations":{},"enabled":false,"hostnames":["chart-example.local"],"parentRefs":[{"name":"gateway","sectionName":"http"}],"rules":[{"matches":[{"path":{"type":"PathPrefix","value":"/headers"}}]}]}` | Expose the service via gateway-api HTTPRoute Requires Gateway API resources and suitable controller installed within the cluster (see: https://gateway-api.sigs.k8s.io/guides/) |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"ghcr.io/paperless-ngx/paperless-ngx"` |  |

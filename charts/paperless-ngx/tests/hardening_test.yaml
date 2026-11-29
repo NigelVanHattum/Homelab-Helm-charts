@@ -30,12 +30,14 @@ tests:
           path: spec.automountServiceAccountToken
           value: false
 
-  # The gotenberg and tika subcharts expose no automountServiceAccountToken value, so their
-  # pods keep the default token mount. Their test pod image is the one knob we do have.
-  - it: gotenberg subchart test hook pins busybox
+  # The gotenberg subchart (1.27.0+) mounts no ServiceAccount token by default, and (1.28.0+)
+  # pins its own test pod image by tag and digest; tests/gotenberg_image_test.yaml covers the
+  # latter. The tika subchart exposes no automountServiceAccountToken value, so its pod keeps
+  # the default token mount.
+  - it: gotenberg pod mounts no ServiceAccount token
     templates:
-      - charts/gotenberg/templates/tests/test-connection.yaml
+      - charts/gotenberg/templates/deployment.yaml
     asserts:
       - equal:
-          path: spec.containers[0].image
-          value: busybox:1.37.0
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
