@@ -45,6 +45,32 @@ jobs:
           helm repo add maikumori https://maikumori.github.io/helm-charts
           helm repo update
 
+      # READMEs are regenerated here, on master, rather than in every PR: Renovate PRs
+      # leave them alone (helm-docs-pr.yaml skips them), so the packaged chart and the
+      # repository both get a README that matches the merged Chart.yaml and values.yaml.
+      - name: Install helm-docs
+        run: .github/scripts/install_helm_docs.sh
+
+      - name: Verify every chart renders
+        # helm-docs exits 0 on a broken template but still writes a truncated README (HOMAAA-221).
+        run: .github/scripts/check_helm_docs_render.sh .
+
+      - name: Regenerate READMEs
+        id: docs
+        # Before chart-releaser, so the packages carry the new README; committed only
+        # after the release. A chart whose README changed but whose version: did not is
+        # skipped by chart-releaser (skip_existing), so a README never re-releases a chart.
+        # Keep options equal to helm-docs-pr.yaml and check_helm_docs_render.sh.
+        run: |
+          helm-docs --values-file values.yaml --output-file README.md --template-files README.md.gotmpl --chart-search-root .
+          if git diff --quiet -- '*README.md'; then
+            echo "READMEs are up to date."
+            echo "changed=false" >>"$GITHUB_OUTPUT"
+          else
+            git diff --stat -- '*README.md'
+            echo "changed=true" >>"$GITHUB_OUTPUT"
+          fi
+
       # Released cr (<= v1.8.1) publishes before uploading, which immutable releases reject.
       # Built from the helm/chart-releaser#587 merge until a release ships it: watch
       # https://github.com/helm/chart-releaser/releases, then drop the Go and build steps and
@@ -77,3 +103,39 @@ jobs:
           # Absent on push, a string on workflow_dispatch, so anything other
           # than an explicit "false" keeps the safe behaviour.
           skip_existing: ${{ github.event.inputs.skip_existing != 'false' }}
+
+      - name: Docs App token
+        id: docs-token
+        if: steps.docs.outputs.changed == 'true'
+        # A separate App from Renovate's: this one sits on master's bypass list for
+        # required reviews, so it must hold nothing but contents: write on this repo,
+        # and only this step mints it. Renovate's App stays PR-only.
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.DOCS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      - name: Push README changes
+        if: steps.docs.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.docs-token.outputs.token }}
+          APP_SLUG: ${{ steps.docs-token.outputs.app-slug }}
+          BRANCH: ${{ github.ref_name }}
+        # [skip ci] keeps this push from starting the release (and gitleaks) again for a
+        # docs-only commit. If master moved on meanwhile, rebase once; if that still
+        # fails, the next release run regenerates the READMEs anyway.
+        run: |
+          bot="${APP_SLUG}[bot]"
+          bot_id=$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          git add -- '*README.md'
+          git -c user.name="$bot" -c user.email="${bot_id}+${bot}@users.noreply.github.com" \
+            commit -m "docs: regenerate Helm chart READMEs [skip ci]"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          push() { git -c http.extraheader="AUTHORIZATION: basic $auth" push origin "HEAD:refs/heads/$BRANCH"; }
+          if ! push; then
+            git pull --rebase origin "$BRANCH" && push \
+              || echo "::warning::could not push the regenerated READMEs; the next release run retries"
+          fi
