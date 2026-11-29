@@ -1,0 +1,84 @@
+suite: parsers NetworkPolicy
+templates:
+  - templates/parsers-networkpolicy.yaml
+release:
+  name: paperless-ngx
+  namespace: paperless-ngx
+tests:
+  - it: renders by default and selects both parsers
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: NetworkPolicy
+      - equal:
+          path: metadata.name
+          value: paperless-ngx-parsers
+      - equal:
+          path: spec.podSelector
+          value:
+            matchLabels:
+              app.kubernetes.io/instance: paperless-ngx
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - tika
+                  - gotenberg
+      - equal:
+          path: spec.policyTypes
+          value:
+            - Ingress
+
+  - it: admits only the paperless pod, not redis, on the parsers' http port
+    asserts:
+      - equal:
+          path: spec.ingress
+          value:
+            - from:
+                - podSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: paperless-ngx
+                      app.kubernetes.io/instance: paperless-ngx
+                    matchExpressions:
+                      - key: app.kubernetes.io/component
+                        operator: NotIn
+                        values:
+                          - redis
+              ports:
+                - port: http
+                  protocol: TCP
+
+  - it: renders nothing when the flag is off
+    set:
+      networkPolicy.parsers.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: selects only tika when gotenberg is off
+    set:
+      paperless.gotenberg.enabled: false
+    asserts:
+      - equal:
+          path: spec.podSelector.matchExpressions[0].values
+          value:
+            - tika
+
+  - it: selects only gotenberg when tika is off
+    set:
+      paperless.tika.enabled: false
+    asserts:
+      - equal:
+          path: spec.podSelector.matchExpressions[0].values
+          value:
+            - gotenberg
+
+  - it: renders nothing when both parsers are off
+    set:
+      paperless.tika.enabled: false
+      paperless.gotenberg.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+

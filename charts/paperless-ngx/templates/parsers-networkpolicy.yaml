@@ -1,0 +1,43 @@
+{{- $parsers := list }}
+{{- if .Values.paperless.tika.enabled }}{{ $parsers = append $parsers "tika" }}{{ end }}
+{{- if .Values.paperless.gotenberg.enabled }}{{ $parsers = append $parsers "gotenberg" }}{{ end }}
+{{- if and .Values.networkPolicy.parsers.enabled $parsers }}
+{{- /*
+Tika and Gotenberg parse any file from any caller, unauthenticated. Only the
+Paperless pod may reach them. Needs a CNI that enforces NetworkPolicy.
+*/ -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "paperless-ngx.fullname" . }}-parsers
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "paperless-ngx.labels" . | nindent 4 }}
+spec:
+  # Subchart pods: their names assume no tika/gotenberg nameOverride.
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          {{- toYaml $parsers | nindent 10 }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "paperless-ngx.selectorLabels" . | nindent 14 }}
+            # NotIn also matches the main pod, which carries no component label.
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: NotIn
+                values:
+                  - redis
+      # Both subcharts name their container port `http`.
+      ports:
+        - port: http
+          protocol: TCP
+{{- end }}

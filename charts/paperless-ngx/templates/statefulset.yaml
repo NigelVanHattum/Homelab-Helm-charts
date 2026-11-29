@@ -191,7 +191,8 @@ spec:
 {{- end }}
 {{- if .Values.paperless.gotenberg.enabled }}
             - name: PAPERLESS_GOTENBERG_ENDPOINT
-              value: {{ .Values.paperless.gotenberg.url | default (printf "http://%s-gotenberg:3000" (include "paperless-ngx.fullname" .)) }}
+              {{- /* The subchart Service listens on service.port (80), not the container's 3000. */}}
+              value: {{ .Values.paperless.gotenberg.url | default (printf "http://%s-gotenberg:%v" (include "paperless-ngx.fullname" .) (dig "service" "port" 80 .Values.gotenberg)) }}
 {{- end }}
 {{- if .Values.paperless.authentik.enabled }}
             - name: PAPERLESS_APPS
