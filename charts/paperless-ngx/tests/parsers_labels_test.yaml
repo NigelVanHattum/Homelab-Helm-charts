@@ -5,6 +5,7 @@ templates:
   - charts/tika/templates/deployment.yaml
   - charts/gotenberg/templates/deployment.yaml
   - charts/gotenberg/templates/service.yaml
+  - charts/tika/templates/service.yaml
 release:
   name: paperless-ngx
   namespace: paperless-ngx
@@ -32,3 +33,16 @@ tests:
       - equal:
           path: spec.ports[0].port
           value: 80
+
+  # PAPERLESS_*_ENDPOINT hosts are built from the same rule; this breaks first if a subchart
+  # bump changes how it names its Service.
+  - it: subchart Services are named <release>-<chart>
+    templates:
+      - charts/tika/templates/service.yaml
+      - charts/gotenberg/templates/service.yaml
+    release:
+      name: docs
+    asserts:
+      - matchRegex:
+          path: metadata.name
+          pattern: ^docs-(tika|gotenberg)$

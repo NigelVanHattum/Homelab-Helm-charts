@@ -1,6 +1,6 @@
 {{- $parsers := list }}
-{{- if .Values.paperless.tika.enabled }}{{ $parsers = append $parsers "tika" }}{{ end }}
-{{- if .Values.paperless.gotenberg.enabled }}{{ $parsers = append $parsers "gotenberg" }}{{ end }}
+{{- if .Values.paperless.tika.enabled }}{{ $parsers = append $parsers (include "paperless-ngx.parserName" (dict "root" . "chart" "tika")) }}{{ end }}
+{{- if .Values.paperless.gotenberg.enabled }}{{ $parsers = append $parsers (include "paperless-ngx.parserName" (dict "root" . "chart" "gotenberg")) }}{{ end }}
 {{- if and .Values.networkPolicy.parsers.enabled $parsers }}
 {{- /*
 Tika and Gotenberg parse any file from any caller, unauthenticated. Only the
@@ -14,7 +14,6 @@ metadata:
   labels:
     {{- include "paperless-ngx.labels" . | nindent 4 }}
 spec:
-  # Subchart pods: their names assume no tika/gotenberg nameOverride.
   podSelector:
     matchLabels:
       app.kubernetes.io/instance: {{ .Release.Name }}

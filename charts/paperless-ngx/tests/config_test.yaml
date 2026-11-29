@@ -126,6 +126,44 @@ tests:
             name: PAPERLESS_GOTENBERG_ENDPOINT
             value: http://paperless-ngx-gotenberg:8080
 
+  # The subchart Services are named after the release, not this chart's fullname.
+  - it: points the endpoints at the subchart Services for a release name without the chart name
+    templates:
+      - templates/statefulset.yaml
+    release:
+      name: docs
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_TIKA_ENDPOINT
+            value: http://docs-tika:9998
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_GOTENBERG_ENDPOINT
+            value: http://docs-gotenberg:80
+
+  - it: follows subchart nameOverride and fullnameOverride
+    templates:
+      - templates/statefulset.yaml
+    release:
+      name: docs
+    set:
+      tika.nameOverride: parser
+      gotenberg.fullnameOverride: gb
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_TIKA_ENDPOINT
+            value: http://docs-parser:9998
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_GOTENBERG_ENDPOINT
+            value: http://gb:80
+
   # ---- Authentik OIDC ----
   # The provider document is composed into the chart's Secret, not into an env
   # value, so these assert on templates/secret.yaml.
