@@ -187,12 +187,12 @@ spec:
             - name: PAPERLESS_TIKA_ENABLED
               value: "true"
             - name: PAPERLESS_TIKA_ENDPOINT
-              value: {{ .Values.paperless.tika.url | default (printf "http://%s-tika:9998" (include "paperless-ngx.fullname" .)) }}
+              value: {{ .Values.paperless.tika.url | default (printf "http://%s:%v" (include "paperless-ngx.parserFullname" (dict "root" . "chart" "tika")) (dig "service" "port" 9998 .Values.tika)) }}
 {{- end }}
 {{- if .Values.paperless.gotenberg.enabled }}
             - name: PAPERLESS_GOTENBERG_ENDPOINT
               {{- /* The subchart Service listens on service.port (80), not the container's 3000. */}}
-              value: {{ .Values.paperless.gotenberg.url | default (printf "http://%s-gotenberg:%v" (include "paperless-ngx.fullname" .) (dig "service" "port" 80 .Values.gotenberg)) }}
+              value: {{ .Values.paperless.gotenberg.url | default (printf "http://%s:%v" (include "paperless-ngx.parserFullname" (dict "root" . "chart" "gotenberg")) (dig "service" "port" 80 .Values.gotenberg)) }}
 {{- end }}
 {{- if .Values.paperless.authentik.enabled }}
             - name: PAPERLESS_APPS

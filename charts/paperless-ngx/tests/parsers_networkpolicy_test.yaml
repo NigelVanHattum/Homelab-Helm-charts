@@ -82,3 +82,12 @@ tests:
       - hasDocuments:
           count: 0
 
+  - it: follows a subchart nameOverride in the pod selector
+    set:
+      tika.nameOverride: parser
+    asserts:
+      - equal:
+          path: spec.podSelector.matchExpressions[0].values
+          value:
+            - parser
+            - gotenberg
