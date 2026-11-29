@@ -51,9 +51,9 @@ jobs:
 
       - name: Renovate
         # Renovate opens the PR; Helm CI does not run on it, because GitHub
-        # fires no workflow on a PR created with GITHUB_TOKEN. Whoever takes the
-        # PR pushes to its branch (the manual Chart.yaml version: bump), and
-        # that push is what runs the checks.
+        # fires no workflow on a PR created with GITHUB_TOKEN. Renovate patch-bumps
+        # Chart.yaml version: itself (bumpVersions in renovate.json); whoever takes
+        # the PR still pushes to its branch, or approves the run, to get the checks.
         env:
           RENOVATE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RENOVATE_PLATFORM: github
