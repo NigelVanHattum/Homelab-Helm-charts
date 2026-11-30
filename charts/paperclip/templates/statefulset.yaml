@@ -109,6 +109,7 @@ spec:
                   echo "Config created successfully."
                   kill -9 $ONBOARD_PID 2>/dev/null || true
                   pkill -9 -f "paperclipai" 2>/dev/null || true
+                  pkill -9 -f "server/dist-runtime/index" 2>/dev/null || true
                   pkill -9 -f "server/dist/index" 2>/dev/null || true
                   exit 0
                 fi

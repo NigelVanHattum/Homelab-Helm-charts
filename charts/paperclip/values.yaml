@@ -26,7 +26,11 @@ replicaCount: 1
 
 # -- Server entrypoint. The image ENTRYPOINT is deliberately overridden: it
 # gosu-drops to the "node" user, which fails under runAsNonRoot + drop ALL.
-entrypoint: "node --import ./server/node_modules/tsx/dist/loader.mjs server/dist/index.js"
+# The command itself is the image's own CMD, the bundled runtime the image
+# starts with since 2026.1106.0. Images older than that have no
+# `server/dist-runtime` and need the previous value:
+# `node --import ./server/node_modules/tsx/dist/loader.mjs server/dist/index.js`.
+entrypoint: "node server/dist-runtime/index.mjs"
 
 deployment:
   # -- `authenticated` (login required) or `local_trusted` (no auth at all).

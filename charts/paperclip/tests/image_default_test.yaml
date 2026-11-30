@@ -16,6 +16,6 @@ tests:
 
   - it: renders once a values file sets a tag
     set:
-      image.tag: "2026.1023.0"
+      image.tag: "2026.1117.0"
     asserts:
       - notFailedTemplate: {}

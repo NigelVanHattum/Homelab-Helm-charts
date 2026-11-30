@@ -2,9 +2,9 @@ apiVersion: v2
 name: paperclip
 description: Paperclip - run teams of AI agents as a company. Deploys the app with its own CloudNativePG cluster.
 type: application
-version: 0.5.0
+version: 0.6.0
 # Label and NOTES only: `image.tag` has no appVersion fallback, so this never becomes a pull target.
-appVersion: "2026.1023.0"
+appVersion: "2026.1117.0"
 home: https://paperclip.ai
 sources:
   - https://github.com/paperclipai/paperclip
