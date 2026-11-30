@@ -817,6 +817,27 @@ entries:
     version: 0.1.0
   paperclip:
   - apiVersion: v2
+    appVersion: 2026.1117.0
+    created: "2026-11-30T23:18:30.714681751Z"
+    description: Paperclip - run teams of AI agents as a company. Deploys the app
+      with its own CloudNativePG cluster.
+    digest: 48b3767cbb804352edb4b745647121fcb1d69962df04fbc329fb4147271d55cf
+    home: https://paperclip.ai
+    keywords:
+    - paperclip
+    - ai
+    - agents
+    - orchestration
+    maintainers:
+    - name: NigelVanHattum
+    name: paperclip
+    sources:
+    - https://github.com/paperclipai/paperclip
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/paperclip-0.6.0/paperclip-0.6.0.tgz
+    version: 0.6.0
+  - apiVersion: v2
     appVersion: 2026.1023.0
     created: "2026-11-29T22:15:30.355919957Z"
     description: Paperclip - run teams of AI agents as a company. Deploys the app
@@ -2371,4 +2392,4 @@ entries:
     urls:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/terraform-mcp-server-0.1.0/terraform-mcp-server-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-29T23:14:42.355399194Z"
+generated: "2026-11-30T23:18:30.714869742Z"
