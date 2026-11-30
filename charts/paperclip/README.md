@@ -1,6 +1,6 @@
 # paperclip
 
-![Version: 0.5.0](https://img.shields.io/badge/Version-0.5.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.1023.0](https://img.shields.io/badge/AppVersion-2026.1023.0-informational?style=flat-square)
+![Version: 0.6.0](https://img.shields.io/badge/Version-0.6.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.1117.0](https://img.shields.io/badge/AppVersion-2026.1117.0-informational?style=flat-square)
 
 Paperclip - run teams of AI agents as a company. Deploys the app with its own CloudNativePG cluster.
 
@@ -15,6 +15,9 @@ non-obvious pieces, all of them required for the app to run at all:
 
 - The image ENTRYPOINT is overridden. `docker-entrypoint.sh` gosu-drops to the
   `node` user, which fails under `runAsNonRoot` with all capabilities dropped.
+  The default `entrypoint` runs the image's own CMD,
+  `node server/dist-runtime/index.mjs`, which needs image 2026.1106.0 or later;
+  set `entrypoint` to the old tsx loader command for older images.
 - A `wait-for-db` init container runs `SELECT 1` over `DATABASE_URL` until it
   succeeds, so onboarding never starts its migrations against a database that
   is not up yet. It proves three things at once: the host answers, the role
@@ -272,7 +275,7 @@ boundary is the model you pick, not the role you bind.
 | deployment.publicUrl | string | `""` | Externally reachable URL. Required when `exposure: public`. |
 | drain.enabled | bool | `true` | preStop hook that holds the container briefly before SIGTERM, so the pod leaves the Service endpoints before it starts draining. |
 | drain.timeoutSeconds | int | `15` |  |
-| entrypoint | string | `"node --import ./server/node_modules/tsx/dist/loader.mjs server/dist/index.js"` | Server entrypoint. The image ENTRYPOINT is deliberately overridden: it gosu-drops to the "node" user, which fails under runAsNonRoot + drop ALL. |
+| entrypoint | string | `"node server/dist-runtime/index.mjs"` | Server entrypoint. The image ENTRYPOINT is deliberately overridden: it gosu-drops to the "node" user, which fails under runAsNonRoot + drop ALL. The command itself is the image's own CMD, the bundled runtime the image starts with since 2026.1106.0. Images older than that have no `server/dist-runtime` and need the previous value: `node --import ./server/node_modules/tsx/dist/loader.mjs server/dist/index.js`. |
 | extraEnv | list | `[]` | Extra env entries appended verbatim to the container spec. |
 | extraInitContainers | list | `[]` | Extra init containers, appended after the onboard container. |
 | extraVolumeMounts | list | `[]` | Extra volume mounts on the app container. |

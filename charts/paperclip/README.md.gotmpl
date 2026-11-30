@@ -16,6 +16,9 @@ non-obvious pieces, all of them required for the app to run at all:
 
 - The image ENTRYPOINT is overridden. `docker-entrypoint.sh` gosu-drops to the
   `node` user, which fails under `runAsNonRoot` with all capabilities dropped.
+  The default `entrypoint` runs the image's own CMD,
+  `node server/dist-runtime/index.mjs`, which needs image 2026.1106.0 or later;
+  set `entrypoint` to the old tsx loader command for older images.
 - A `wait-for-db` init container runs `SELECT 1` over `DATABASE_URL` until it
   succeeds, so onboarding never starts its migrations against a database that
   is not up yet. It proves three things at once: the host answers, the role
