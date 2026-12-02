@@ -1,0 +1,92 @@
+name: upstream-gotenberg-watch
+
+# charts/paperless-ngx pins Gotenberg to 8.x because paperless-ngx's gotenberg-client (~=1.0)
+# only speaks the Gotenberg 8 API (see "Why Gotenberg stays on 8.x" in that chart's README).
+# Moving to Gotenberg 9 needs two upstream steps, and this checks both weekly:
+#   1. gotenberg-client publishes a release that supports Gotenberg 9;
+#   2. paperless-ngx raises its gotenberg-client pin, on main or in a release.
+# Either one opens an issue here. Renovate cannot do this: it tracks pins this repo owns, and
+# neither of these is one, so a Renovate PR would release a chart for a comment change.
+#
+# Each finding opens its issue once: an issue with the same title, open or closed, suppresses
+# it, so closing the issue acknowledges the finding. A pyproject.toml the pin cannot be read
+# from fails the run instead, so a broken watcher shows red rather than going quiet.
+
+on:
+  schedule:
+    # Monday, after the Renovate run, so both land in the same weekly review.
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-gotenberg-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # The pin paperless-ngx carries today. Anything else on main or in a release is a finding.
+      KNOWN_PIN: "~=1.0"
+    steps:
+      - name: Check upstream
+        run: |
+          set -euo pipefail
+
+          # gotenberg-client constraint in paperless-ngx's pyproject.toml at a ref, extras
+          # stripped: `"gotenberg-client[httpx]~=1.0",` -> `~=1.0`.
+          pin_at() {
+            gh api "repos/paperless-ngx/paperless-ngx/contents/pyproject.toml?ref=$1" --jq .content \
+              | base64 -d \
+              | grep -oE '"gotenberg-client(\[[^]]*\])?[^"]*"' \
+              | head -n1 \
+              | sed -E 's/^"gotenberg-client(\[[^]]*\])?//; s/"$//'
+          }
+
+          # Open an issue unless one with exactly this title exists in any state.
+          report() {
+            local title="$1" body="$2"
+            if gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 100 \
+                 --search "\"$title\" in:title" --json title --jq '.[].title' \
+               | grep -qxF -- "$title"; then
+              echo "Already reported: $title"
+              return
+            fi
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+            echo "Opened: $title"
+          }
+
+          footer=$'\n\nWhen this lands, re-test paperless-ngx against Gotenberg 9 (HOMAAA-743) and see "Why Gotenberg stays on 8.x" in charts/paperless-ngx/README.md. Opened by .github/workflows/upstream-gotenberg-watch.yaml; closing this issue acknowledges it.'
+
+          # Step 2: paperless-ngx raises its pin.
+          release="$(gh api repos/paperless-ngx/paperless-ngx/releases/latest --jq .tag_name)"
+          for ref in main "$release"; do
+            pin="$(pin_at "$ref")"
+            if [ -z "$pin" ]; then
+              echo "::error::No gotenberg-client pin found in paperless-ngx pyproject.toml at $ref; fix pin_at in this workflow."
+              exit 1
+            fi
+            echo "paperless-ngx $ref: gotenberg-client $pin"
+            if [ "$pin" != "$KNOWN_PIN" ]; then
+              report "paperless-ngx $ref pins gotenberg-client $pin" \
+                "paperless-ngx at \`$ref\` now pins \`gotenberg-client$pin\` (was \`$KNOWN_PIN\`): https://github.com/paperless-ngx/paperless-ngx/blob/$ref/pyproject.toml$footer"
+            fi
+          done
+
+          # Step 1: gotenberg-client supports Gotenberg 9. A new major, or release notes naming
+          # Gotenberg 9 or its renamed routes/fields.
+          tag="$(gh api repos/stumpylog/gotenberg-client/releases/latest --jq .tag_name)"
+          notes="$(gh api repos/stumpylog/gotenberg-client/releases/latest --jq '.body // ""')"
+          major="${tag#v}"; major="${major%%.*}"
+          echo "gotenberg-client latest: $tag"
+          if [ "${major:-0}" -ge 2 ] 2>/dev/null \
+             || grep -qiE 'gotenberg[ -]?9|nativePdfa|/forms/pdf/' <<<"$notes"; then
+            report "gotenberg-client $tag may support Gotenberg 9" \
+              "gotenberg-client $tag is a new major or its release notes mention Gotenberg 9: https://github.com/stumpylog/gotenberg-client/releases/tag/$tag . paperless-ngx still has to raise its pin before the chart can move.$footer"
+          fi
