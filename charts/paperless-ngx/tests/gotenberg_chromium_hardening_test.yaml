@@ -1,0 +1,33 @@
+suite: gotenberg chromium hardening
+release:
+  name: paperless-ngx
+  namespace: paperless-ngx
+templates:
+  - charts/gotenberg/templates/deployment.yaml
+tests:
+  # Chromium renders attacker-authored `.eml` HTML. The pinned 8.x image carries unpatched
+  # Chromium criticals, so JavaScript stays off and the only URL Chromium may load is the
+  # uploaded page Gotenberg wrote under /tmp.
+  - it: disables javascript in chromium by default
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --chromium-disable-javascript
+
+  - it: allows chromium only the uploaded files under /tmp by default
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --chromium-allow-list=^file:///tmp/.*
+
+  - it: takes the chromium hardening flags from values
+    set:
+      gotenberg.chromium.disableJavaScript: false
+      gotenberg.chromium.allowList: ""
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --chromium-disable-javascript
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --chromium-allow-list=^file:///tmp/.*

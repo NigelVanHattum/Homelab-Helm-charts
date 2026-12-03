@@ -297,11 +297,24 @@ affinity: {}
 gotenberg:
   image:
     # -- Gotenberg image tag. Pinned here rather than left to the subchart's appVersion so the
-    # image only moves with a reviewed change. Stay on 8.x: Gotenberg 9 (subchart 2.x) changes
-    # routes and form fields, and paperless-ngx has not been checked against it.
+    # image only moves with a reviewed change. Stay on 8.x: Gotenberg 9 (subchart 2.x) moves
+    # `/forms/pdfengines/*` to `/forms/pdf/*` (404) and renames the LibreOffice `pdfa` form field
+    # to `nativePdfa` (400). paperless-ngx 3.5.1 pins `gotenberg-client~=1.0`, which sends the
+    # Gotenberg 8 route and field, so Gotenberg 9 breaks `.eml` merge and Office conversion.
     tag: "8.40.0"
     # -- Multi-arch index digest for `gotenberg.image.tag`. Update both together.
     digest: "sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"
+  chromium:
+    # -- Disable JavaScript in Chromium. Paperless renders attacker-authored `.eml` HTML here, and
+    # the pinned 8.x image carries unpatched Chromium criticals (fixed only in Gotenberg 9), so
+    # scripting stays off. Paperless' own mail template is static HTML; upstream's
+    # `docker-compose.*-tika.yml` sets the same flag.
+    disableJavaScript: true
+    # -- Chromium outbound allow-list. Gotenberg writes each request's uploaded files under
+    # `/tmp/<uuid>/`, and a non-matching URL is refused, so Chromium loads the uploaded `.eml`
+    # page and nothing else: no tracking pixels, no remote script or media, no cluster-internal
+    # fetch. Same value as upstream's `docker-compose.*-tika.yml`.
+    allowList: "^file:///tmp/.*"
 
 # Values forwarded to the tika subchart (rendered only when
 # `paperless.tika.enabled` is true).

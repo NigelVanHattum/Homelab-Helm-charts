@@ -1,6 +1,6 @@
 # paperless-ngx
 
-![Version: 1.5.0](https://img.shields.io/badge/Version-1.5.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
+![Version: 1.6.0](https://img.shields.io/badge/Version-1.6.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
 
 A Helm chart for Paperless-ngx - A community-supported open-source document management system
 
@@ -73,6 +73,36 @@ Both default to `enabled: true` and deploy as subcharts. Neither authenticates c
 `networkPolicy.parsers.enabled` (default `true`) renders a NetworkPolicy that admits only the
 Paperless pod to them. Set it to `false` if another workload needs the parsers.
 
+### Why Gotenberg stays on 8.x
+
+`gotenberg.image.tag` is pinned to the last 8.x release. Gotenberg 9 moves
+`/forms/pdfengines/*` to `/forms/pdf/*` (404) and renames the LibreOffice `pdfa` form field to
+`nativePdfa` (400). Paperless talks to Gotenberg through
+[`gotenberg-client`](https://github.com/stumpylog/gotenberg-client), pinned `~=1.0`, which only
+speaks the 8.x API, so Gotenberg 9 breaks `.eml` merging and Office conversion.
+
+The 8.x image still carries Chromium criticals that are fixed only in Gotenberg 9.10.0+. Until
+the chart can move, `gotenberg.chromium.disableJavaScript` and `gotenberg.chromium.allowList`
+keep Chromium from running script or fetching anything except the uploaded file. That is a
+mitigation, not a fix.
+
+Upstream state, checked 2026-12-02: no Gotenberg 9 work is in progress.
+
+- paperless-ngx [#14839](https://github.com/paperless-ngx/paperless-ngx/issues/14839) ("Gotenberg
+  9 breaks Paperless-ngx") was closed as not planned; a maintainer said v9 is not supported yet
+  and support would appear in the release notes. No feature request is open.
+- paperless-ngx [#14926](https://github.com/paperless-ngx/paperless-ngx/pull/14926), Dependabot's
+  bump to Gotenberg 9.9, failed the mail-merge tests and was closed and ignored.
+- gotenberg-client [#149](https://github.com/stumpylog/gotenberg-client/issues/149) (the v9 404s
+  and 400s) was closed as a feature request. Its 1.2.0 release has no v9 support, and its
+  Gotenberg `:edge` CI job is allowed to fail.
+
+Gotenberg 9 becomes possible in two steps: gotenberg-client ships a release that speaks the 9.x
+API, then paperless-ngx raises its `gotenberg-client` pin. The
+[`upstream-gotenberg-watch`](https://github.com/NigelVanHattum/Homelab-Helm-charts/blob/master/.github/workflows/upstream-gotenberg-watch.yaml) workflow
+checks both weekly and opens an issue in this repository when either moves. Only then is it
+worth re-testing paperless-ngx against Gotenberg 9 and dropping the 8.x pin.
+
 ## Requirements
 
 | Repository | Name | Version |
@@ -86,8 +116,10 @@ Paperless pod to them. Set it to `false` if another workload needs the parsers.
 |-----|------|---------|-------------|
 | affinity | object | `{}` |  |
 | fullnameOverride | string | `""` |  |
+| gotenberg.chromium.allowList | string | `"^file:///tmp/.*"` | Chromium outbound allow-list. Gotenberg writes each request's uploaded files under `/tmp/<uuid>/`, and a non-matching URL is refused, so Chromium loads the uploaded `.eml` page and nothing else: no tracking pixels, no remote script or media, no cluster-internal fetch. Same value as upstream's `docker-compose.*-tika.yml`. |
+| gotenberg.chromium.disableJavaScript | bool | `true` | Disable JavaScript in Chromium. Paperless renders attacker-authored `.eml` HTML here, and the pinned 8.x image carries unpatched Chromium criticals (fixed only in Gotenberg 9), so scripting stays off. Paperless' own mail template is static HTML; upstream's `docker-compose.*-tika.yml` sets the same flag. |
 | gotenberg.image.digest | string | `"sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"` | Multi-arch index digest for `gotenberg.image.tag`. Update both together. |
-| gotenberg.image.tag | string | `"8.40.0"` | Gotenberg image tag. Pinned here rather than left to the subchart's appVersion so the image only moves with a reviewed change. Stay on 8.x: Gotenberg 9 (subchart 2.x) changes routes and form fields, and paperless-ngx has not been checked against it. |
+| gotenberg.image.tag | string | `"8.40.0"` | Gotenberg image tag. Pinned here rather than left to the subchart's appVersion so the image only moves with a reviewed change. Stay on 8.x: Gotenberg 9 (subchart 2.x) moves `/forms/pdfengines/*` to `/forms/pdf/*` (404) and renames the LibreOffice `pdfa` form field to `nativePdfa` (400). paperless-ngx 3.5.1 pins `gotenberg-client~=1.0`, which sends the Gotenberg 8 route and field, so Gotenberg 9 breaks `.eml` merge and Office conversion. |
 | httpRoute | object | `{"annotations":{},"enabled":false,"hostnames":["chart-example.local"],"parentRefs":[{"name":"gateway","sectionName":"http"}],"rules":[{"matches":[{"path":{"type":"PathPrefix","value":"/headers"}}]}]}` | Expose the service via gateway-api HTTPRoute Requires Gateway API resources and suitable controller installed within the cluster (see: https://gateway-api.sigs.k8s.io/guides/) |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"ghcr.io/paperless-ngx/paperless-ngx"` |  |

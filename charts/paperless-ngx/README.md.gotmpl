@@ -74,6 +74,36 @@ Both default to `enabled: true` and deploy as subcharts. Neither authenticates c
 `networkPolicy.parsers.enabled` (default `true`) renders a NetworkPolicy that admits only the
 Paperless pod to them. Set it to `false` if another workload needs the parsers.
 
+### Why Gotenberg stays on 8.x
+
+`gotenberg.image.tag` is pinned to the last 8.x release. Gotenberg 9 moves
+`/forms/pdfengines/*` to `/forms/pdf/*` (404) and renames the LibreOffice `pdfa` form field to
+`nativePdfa` (400). Paperless talks to Gotenberg through
+[`gotenberg-client`](https://github.com/stumpylog/gotenberg-client), pinned `~=1.0`, which only
+speaks the 8.x API, so Gotenberg 9 breaks `.eml` merging and Office conversion.
+
+The 8.x image still carries Chromium criticals that are fixed only in Gotenberg 9.10.0+. Until
+the chart can move, `gotenberg.chromium.disableJavaScript` and `gotenberg.chromium.allowList`
+keep Chromium from running script or fetching anything except the uploaded file. That is a
+mitigation, not a fix.
+
+Upstream state, checked 2026-12-02: no Gotenberg 9 work is in progress.
+
+- paperless-ngx [#14839](https://github.com/paperless-ngx/paperless-ngx/issues/14839) ("Gotenberg
+  9 breaks Paperless-ngx") was closed as not planned; a maintainer said v9 is not supported yet
+  and support would appear in the release notes. No feature request is open.
+- paperless-ngx [#14926](https://github.com/paperless-ngx/paperless-ngx/pull/14926), Dependabot's
+  bump to Gotenberg 9.9, failed the mail-merge tests and was closed and ignored.
+- gotenberg-client [#149](https://github.com/stumpylog/gotenberg-client/issues/149) (the v9 404s
+  and 400s) was closed as a feature request. Its 1.2.0 release has no v9 support, and its
+  Gotenberg `:edge` CI job is allowed to fail.
+
+Gotenberg 9 becomes possible in two steps: gotenberg-client ships a release that speaks the 9.x
+API, then paperless-ngx raises its `gotenberg-client` pin. The
+[`upstream-gotenberg-watch`](https://github.com/NigelVanHattum/Homelab-Helm-charts/blob/master/.github/workflows/upstream-gotenberg-watch.yaml) workflow
+checks both weekly and opens an issue in this repository when either moves. Only then is it
+worth re-testing paperless-ngx against Gotenberg 9 and dropping the 8.x pin.
+
 {{ template "chart.requirementsSection" . }}
 
 {{ template "chart.valuesSection" . }}
