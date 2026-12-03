@@ -1,6 +1,6 @@
 # homebox
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.27.1](https://img.shields.io/badge/AppVersion-0.27.1-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.27.1](https://img.shields.io/badge/AppVersion-0.27.1-informational?style=flat-square)
 
 A Helm chart for Homebox - a self-hosted home inventory management system
 
@@ -129,8 +129,7 @@ needs. `AWS_SESSION_TOKEN`, `gcs://` and `azblob://` are `homebox.extraEnv` terr
 | homebox.storage.s3 | object | `{"accessKeyId":"","secretAccessKey":""}` | Credentials for an S3-compatible `HBOX_STORAGE_CONN_STRING` (`s3://<bucket>?endpoint=http://10.0.0.1:9000&disable_https=true&use_path_style=true` for RustFS on the NAS). Rendered as `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` through `secretKeyRef`; the chart fails to render on an `s3://` connection string without them. `AWS_SESSION_TOKEN` and the other backends (gcs, azblob) go in `homebox.extraEnv`. |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"ghcr.io/sysadminsmedia/homebox"` |  |
-| image.tag | string | `""` | Overrides the image tag, whose default is `<appVersion><image.variant>`. Set it and `image.variant` is unused. |
-| image.variant | string | `"-rootless"` | Image flavour appended to the tag: `""` (regular, runs as root), `-rootless` or `-hardened` (both run as uid 65532). Moves together with `podSecurityContext`. |
+| image.tag | string | `""` | Required, no default: the deployment pins it, as `<tag>@sha256:<digest>`. An empty value fails the render. The tag's flavour (none, `-rootless`, `-hardened`) moves together with `podSecurityContext`: the regular image runs as root, the other two as uid 65532. |
 | imagePullSecrets | list | `[]` |  |
 | ingress.annotations | object | `{}` |  |
 | ingress.className | string | `""` |  |
