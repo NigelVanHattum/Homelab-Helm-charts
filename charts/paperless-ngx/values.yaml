@@ -325,4 +325,4 @@ tika:
     # string and renders as `<tag>@<digest>`; change both together. Stays on the 3.x line:
     # Tika 4 dropped `/tika/form/*` and renamed the `X-TIKA:*` metadata keys, and paperless-ngx
     # pins `tika-client~=1.0`, which speaks only Tika 3.
-    tag: "3.3.3.0-full@sha256:6ef30abd65df4b6c478907904099d0245bdb0e0686f94fb9bc7493558442bb74"
+    tag: "3.3.3.1-full@sha256:36f6f322d5ecf2d0ac12fbdda0fe904625aff73b3363328b35d21bdf9b4c650c"
