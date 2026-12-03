@@ -2,6 +2,9 @@ suite: rendering behaviour
 release:
   name: mealie
   namespace: mealie
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "v3.31.0"
 tests:
   - it: renders a Deployment by default
     templates:
@@ -37,6 +40,15 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: fails without image.tag, so no values file can ship a floating tag
+    templates:
+      - templates/deployment.yaml
+    set:
+      image.tag: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "image.tag is required"
 
   - it: honours an explicit image tag
     templates:

@@ -15,13 +15,11 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 0.1.4
+version: 0.2.0
 
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application. Versions are not expected to
 # follow Semantic Versioning. They should reflect the version the application is using.
 # It is recommended to use it with quotes.
-# image.tag defaults to this, so this line pins the image.
-# Same tags as the lscr.io/linuxserver/heimdall image the template pulls; Renovate reads them from Docker Hub.
-# renovate: datasource=docker depName=linuxserver/heimdall versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-ls(?<build>\d+)$
+# Label only: image.tag has no appVersion fallback, so the deployment pins the image.
 appVersion: "v2.8.4-ls376"

@@ -2,6 +2,9 @@ suite: pod hardening
 release:
   name: tdarr
   namespace: plex-management
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "3.10.00@sha256:98137b694eed678f14ebc5f1d594d87ff8086df5cbc04203a15a53d95fe518b7"
 tests:
   - it: StatefulSet pod mounts no ServiceAccount token
     templates:

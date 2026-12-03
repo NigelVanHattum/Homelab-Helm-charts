@@ -32,7 +32,7 @@ spec:
         - name: {{ .Chart.Name }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: lscr.io/linuxserver/prowlarr:{{ .Values.image.tag | default .Chart.AppVersion }}
+          image: lscr.io/linuxserver/prowlarr:{{ required "image.tag is required: pin it as <tag>@sha256:<digest>" .Values.image.tag }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}

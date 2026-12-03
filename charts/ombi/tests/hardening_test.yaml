@@ -2,6 +2,9 @@ suite: pod hardening
 release:
   name: ombi
   namespace: media
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "v4.53.10-ls279@sha256:d72b80ed213650db5eb6dfeb7b35449007712948292bd981a4cd87965a73ccff"
 tests:
   - it: StatefulSet pod mounts no ServiceAccount token
     templates:

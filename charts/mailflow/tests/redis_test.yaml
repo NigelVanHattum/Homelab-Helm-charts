@@ -5,9 +5,21 @@ release:
   name: mailflow
   namespace: mailflow
 set:
+  image.tag: "4.5.1"
+  redis.image.tag: "7.4.12-alpine3.22"
+  redis.image.digest: "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
   redis.enabled: true
   redis.auth.existingSecret: mailflow-redis
 tests:
+  - it: fails without redis.image.tag, so no values file can ship a floating tag
+    templates:
+      - templates/redis.yaml
+    set:
+      redis.image.tag: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "redis.image.tag is required"
+
   # Pinned by digest, never a floating `7-alpine`: a rescheduled pod would otherwise pull
   # whatever the tag points at that day.
   - it: pulls redis by tag and digest, with compose's save and log settings

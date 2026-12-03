@@ -4,3 +4,9 @@ objectStorage:
   file:
     persistence:
       size: 1Gi
+# image.tag has no default, so every render needs it.
+image:
+  tag: "3.12.3-core@sha256:f8cd424eff20b584ce41b1ee72959261c4d1b700d2a97c0d21ff1b173b9b1b81"
+explorer:
+  image:
+    tag: "1.12.0@sha256:01a29e2e547574dbd112412af0ea81992f05457b0ce887d30453606b864d20e4"

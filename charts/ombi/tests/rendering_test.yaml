@@ -2,6 +2,9 @@ suite: rendering behaviour
 release:
   name: ombi
   namespace: media
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "v4.53.10-ls279@sha256:d72b80ed213650db5eb6dfeb7b35449007712948292bd981a4cd87965a73ccff"
 tests:
   - it: renders a StatefulSet named after the release
     templates:
@@ -19,15 +22,14 @@ tests:
           path: spec.replicas
           value: 1
 
-  - it: pulls the linuxserver image and defaults the tag to the chart appVersion
+  - it: fails without image.tag, so no values file can ship a floating tag
     templates:
       - templates/statefulset.yaml
     set:
       image.tag: ""
     asserts:
-      - equal:
-          path: spec.template.spec.containers[0].image
-          value: lscr.io/linuxserver/ombi:v4.53.10-ls279
+      - failedTemplate:
+          errorPattern: "image.tag is required"
 
   - it: honours an explicit image tag
     templates:

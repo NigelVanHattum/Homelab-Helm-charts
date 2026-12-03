@@ -4,6 +4,9 @@ release:
   namespace: mailflow
 # redis.enabled so the suite can assert on that workload too; 4.4.0 leaves it off.
 set:
+  image.tag: "4.5.1"
+  redis.image.tag: "7.4.12-alpine3.22"
+  redis.image.digest: "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
   redis.enabled: true
   redis.auth.existingSecret: mailflow-redis
 tests:

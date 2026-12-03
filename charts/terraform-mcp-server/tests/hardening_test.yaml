@@ -2,6 +2,9 @@ suite: pod hardening
 release:
   name: terraform-mcp-server
   namespace: mcp
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "0.5.2"
 tests:
   - it: Deployment pod mounts no ServiceAccount token
     templates:

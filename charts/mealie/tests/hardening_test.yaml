@@ -2,6 +2,9 @@ suite: pod hardening
 release:
   name: mealie
   namespace: mealie
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "v3.31.0"
 tests:
   - it: Deployment pod mounts no ServiceAccount token
     templates:

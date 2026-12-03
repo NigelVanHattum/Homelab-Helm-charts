@@ -5,10 +5,9 @@ type: application
 
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
-version: 0.1.1
+version: 0.2.0
 
-# image.tag defaults to this plus image.variant, so this one line pins the Homebox image.
-# renovate: datasource=docker depName=ghcr.io/sysadminsmedia/homebox
+# Label only: image.tag has no appVersion fallback, so the deployment pins the image.
 appVersion: "0.27.1"
 
 keywords:

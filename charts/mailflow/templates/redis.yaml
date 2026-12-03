@@ -42,7 +42,7 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          image: "{{ .Values.redis.image.repository }}:{{ .Values.redis.image.tag }}{{ with .Values.redis.image.digest }}@{{ . }}{{ end }}"
+          image: "{{ .Values.redis.image.repository }}:{{ required "redis.image.tag is required when redis.enabled: pin it with redis.image.digest" .Values.redis.image.tag }}{{ with .Values.redis.image.digest }}@{{ . }}{{ end }}"
           imagePullPolicy: {{ .Values.redis.image.pullPolicy }}
           {{- if or .Values.redis.args (include "mailflow.redisAuth" .) }}
           args:

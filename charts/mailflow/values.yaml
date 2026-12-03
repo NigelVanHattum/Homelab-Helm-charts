@@ -3,8 +3,9 @@
 # Declare variables to be passed into your templates.
 
 image:
-  # -- Tag for both MailFlow images. Upstream releases backend and frontend together, so one
-  # value moves both. Defaults to the chart `appVersion`.
+  # -- Required, no default: tag for both MailFlow images, as `<tag>@sha256:<digest>`. Upstream
+  # releases backend and frontend together, so one value moves both. An empty value fails the
+  # render.
   tag: ""
   pullPolicy: IfNotPresent
 
@@ -175,12 +176,10 @@ redis:
   enabled: false
   image:
     repository: redis
-    # -- A pinned patch release, not a moving `7-alpine`.
-    tag: "7.4.12-alpine3.22"
-    # -- Digest `redis.image.tag` resolved to when it was pinned. Rendered as `<tag>@<digest>`,
-    # so the tag documents the version and the digest is what gets pulled. Change both
-    # together. Set to `""` to pull by tag instead.
-    digest: "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
+    # -- Required when `redis.enabled`, no default: a patch release, never a moving `7-alpine`.
+    tag: ""
+    # -- Digest `redis.image.tag` resolved to. Rendered as `<tag>@<digest>`; change both together.
+    digest: ""
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP

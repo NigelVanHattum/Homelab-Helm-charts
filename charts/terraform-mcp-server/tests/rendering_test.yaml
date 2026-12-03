@@ -2,18 +2,18 @@ suite: rendering behaviour
 release:
   name: terraform-mcp-server
   namespace: mcp
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "0.5.2"
 tests:
-  - it: renders a Deployment on the chart appVersion
+  - it: fails without image.tag, so no values file can ship a floating tag
     templates:
       - templates/deployment.yaml
     set:
       image.tag: ""
     asserts:
-      - isKind:
-          of: Deployment
-      - matchRegex:
-          path: spec.template.spec.containers[0].image
-          pattern: "^hashicorp/terraform-mcp-server:.+$"
+      - failedTemplate:
+          errorPattern: "image.tag is required"
 
   - it: honours an explicit image tag
     templates:

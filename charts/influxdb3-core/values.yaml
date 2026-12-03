@@ -10,7 +10,7 @@ fullnameOverride: ""
 image:
   registry: docker.io
   repository: influxdb
-  # -- Optional explicit tag override. If empty, defaults to "<appVersion>-core".
+  # -- Required, no default: the deployment pins it, as `<tag>@sha256:<digest>`. An empty value fails the render.
   tag: ""
   pullPolicy: IfNotPresent
 
@@ -408,9 +408,9 @@ explorer:
   image:
     registry: docker.io
     repository: influxdata/influxdb3-ui
-    # renovate: datasource=docker depName=influxdata/influxdb3-ui
-    # -- Explorer image tag. Pin a version; see https://hub.docker.com/r/influxdata/influxdb3-ui/tags
-    tag: "1.12.0"
+    # -- Required when `explorer.enabled`, no default: the deployment pins it, as
+    # `<tag>@sha256:<digest>`. See https://hub.docker.com/r/influxdata/influxdb3-ui/tags
+    tag: ""
     pullPolicy: IfNotPresent
 
   # -- UI mode: "admin" (full management) or "query" (read-only)

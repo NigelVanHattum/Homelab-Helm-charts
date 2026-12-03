@@ -3,26 +3,25 @@ release:
   name: homebox
   namespace: homebox
 set:
+  image.tag: "0.27.1-rootless@sha256:6bb4472e91d3084d292ce654772e26df765d01aa0d38aa7077a7bb07b7d44ac7"
   homebox.auth.apiKeyPepper: placeholder-pepper-for-unit-tests-0000
 tests:
-  # Asserted as a pattern, not a literal: an appVersion bump must not fail this suite.
-  - it: pins the image to appVersion plus the variant suffix
-    templates:
-      - templates/statefulset.yaml
-    asserts:
-      - matchRegex:
-          path: spec.template.spec.containers[0].image
-          pattern: '^ghcr\.io/sysadminsmedia/homebox:[0-9]+\.[0-9]+\.[0-9]+-rootless$'
-
-  - it: lets image.tag win over appVersion and variant
+  - it: fails without image.tag, so no values file can ship a floating tag
     templates:
       - templates/statefulset.yaml
     set:
-      image.tag: 1.2.3-hardened
+      image.tag: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "image.tag is required"
+
+  - it: renders the pinned image as given
+    templates:
+      - templates/statefulset.yaml
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/sysadminsmedia/homebox:1.2.3-hardened
+          value: ghcr.io/sysadminsmedia/homebox:0.27.1-rootless@sha256:6bb4472e91d3084d292ce654772e26df765d01aa0d38aa7077a7bb07b7d44ac7
 
   - it: renders one claim template for the data volume, mounted at /data
     templates:

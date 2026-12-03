@@ -119,3 +119,17 @@ into this scope, so only what the user set under tika: / gotenberg: is seen.
 {{- end -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+Every image tag is required: the deployment pins them, the chart ships none. The subcharts
+default to their own appVersion, so their tags are checked here.
+*/}}
+{{- define "paperless-ngx.validateImages" -}}
+{{- $_ := required "image.tag is required: pin it as <tag>@sha256:<digest>" .Values.image.tag -}}
+{{- if .Values.paperless.gotenberg.enabled -}}
+{{- $_ = required "gotenberg.image.tag is required when paperless.gotenberg.enabled: pin it with gotenberg.image.digest" .Values.gotenberg.image.tag -}}
+{{- end -}}
+{{- if .Values.paperless.tika.enabled -}}
+{{- $_ = required "tika.image.tag is required when paperless.tika.enabled: pin it as <tag>@sha256:<digest>" .Values.tika.image.tag -}}
+{{- end -}}
+{{- end }}

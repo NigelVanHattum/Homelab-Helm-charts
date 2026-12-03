@@ -2,6 +2,9 @@ suite: service and ingress
 release:
   name: sonarr
   namespace: media
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "4.0.20.3014-ls329@sha256:44b06045a98bc1f237b9ffefc4b28dab64cb29305e4a2a94875ae93b5224e4cc"
 tests:
   - it: exposes the service port and targets the application port
     templates:

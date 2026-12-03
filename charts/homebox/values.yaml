@@ -9,11 +9,9 @@ type: StatefulSet
 
 image:
   repository: ghcr.io/sysadminsmedia/homebox
-  # -- Image flavour appended to the tag: `""` (regular, runs as root), `-rootless` or
-  # `-hardened` (both run as uid 65532). Moves together with `podSecurityContext`.
-  variant: "-rootless"
-  # -- Overrides the image tag, whose default is `<appVersion><image.variant>`. Set it and
-  # `image.variant` is unused.
+  # -- Required, no default: the deployment pins it, as `<tag>@sha256:<digest>`. An empty value
+  # fails the render. The tag's flavour (none, `-rootless`, `-hardened`) moves together with
+  # `podSecurityContext`: the regular image runs as root, the other two as uid 65532.
   tag: ""
   pullPolicy: IfNotPresent
 

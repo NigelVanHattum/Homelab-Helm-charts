@@ -77,15 +77,19 @@ app.kubernetes.io/component: {{ .component }}
 {{- end }}
 
 {{/*
-The backend and frontend images: image.tag wins, else the chart appVersion. Both move
-together because upstream releases them together.
+The backend and frontend images. image.tag has no default; one value moves both because
+upstream releases them together.
 */}}
+{{- define "mailflow.tag" -}}
+{{- required "image.tag is required: pin it as <tag>@sha256:<digest>" .Values.image.tag -}}
+{{- end }}
+
 {{- define "mailflow.backendImage" -}}
-{{- printf "%s:%s" .Values.backend.image.repository (.Values.image.tag | default .Chart.AppVersion) -}}
+{{- printf "%s:%s" .Values.backend.image.repository (include "mailflow.tag" .) -}}
 {{- end }}
 
 {{- define "mailflow.frontendImage" -}}
-{{- printf "%s:%s" .Values.frontend.image.repository (.Values.image.tag | default .Chart.AppVersion) -}}
+{{- printf "%s:%s" .Values.frontend.image.repository (include "mailflow.tag" .) -}}
 {{- end }}
 
 {{/*
@@ -95,7 +99,7 @@ branch build, `latest`) says nothing either way, so it answers no and the guardr
 out of the way. Empty output is false to `if`.
 */}}
 {{- define "mailflow.pre44" -}}
-{{- $tag := .Values.image.tag | default .Chart.AppVersion -}}
+{{- $tag := regexReplaceAll "@.*" (include "mailflow.tag" .) "" -}}
 {{- if and (regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+$" $tag) (semverCompare "<4.4.0" $tag) -}}
 yes
 {{- end -}}
@@ -211,14 +215,14 @@ spec, which ClusterRole view reads. README: "Configuration" and "Secrets".
 {{- end -}}
 {{- $frontendSec := .Values.frontend.securityContext | default dict -}}
 {{- if and (include "mailflow.pre44" .) (not (include "mailflow.redisInUse" .)) -}}
-{{- fail (printf "image.tag %s is a release before 4.4.0, which keeps sessions in Redis and will not start without one: set redis.enabled=true (with redis.auth.existingSecret) or backend.redisUrl. 4.4.0 and later keep sessions in Postgres and need neither" (.Values.image.tag | default .Chart.AppVersion)) -}}
+{{- fail (printf "image.tag %s is a release before 4.4.0, which keeps sessions in Redis and will not start without one: set redis.enabled=true (with redis.auth.existingSecret) or backend.redisUrl. 4.4.0 and later keep sessions in Postgres and need neither" .Values.image.tag) -}}
 {{- end -}}
 {{- if and (include "mailflow.pre44" .) $frontendSec.readOnlyRootFilesystem -}}
-{{- fail (printf "image.tag %s serves the app from nginx, whose entrypoint rewrites /etc/nginx/conf.d/default.conf at boot: set frontend.securityContext.readOnlyRootFilesystem=false, or the pod comes up with HTTPS on, no certificate and /api/ pointed at nothing" (.Values.image.tag | default .Chart.AppVersion)) -}}
+{{- fail (printf "image.tag %s serves the app from nginx, whose entrypoint rewrites /etc/nginx/conf.d/default.conf at boot: set frontend.securityContext.readOnlyRootFilesystem=false, or the pod comes up with HTTPS on, no certificate and /api/ pointed at nothing" .Values.image.tag) -}}
 {{- end -}}
 {{- $frontendCaps := ($frontendSec.capabilities | default dict).add | default list -}}
 {{- if and (include "mailflow.pre44" .) (not (and (has "SETUID" $frontendCaps) (has "SETGID" $frontendCaps))) -}}
-{{- fail (printf "image.tag %s serves the app from nginx, whose master runs as root and starts each worker with setgid()/setuid(): add SETUID and SETGID to frontend.securityContext.capabilities.add, or drop: [ALL] makes every worker exit at init, the master respawns them forever and nothing is served" (.Values.image.tag | default .Chart.AppVersion)) -}}
+{{- fail (printf "image.tag %s serves the app from nginx, whose master runs as root and starts each worker with setgid()/setuid(): add SETUID and SETGID to frontend.securityContext.capabilities.add, or drop: [ALL] makes every worker exit at init, the master respawns them forever and nothing is served" .Values.image.tag) -}}
 {{- end -}}
 {{- if ne (.Values.frontend.tlsMode | toString) "off" -}}
 {{- if has (.Values.frontend.tlsMode | toString) (list "self-signed" "letsencrypt") -}}

@@ -2,6 +2,9 @@ suite: volumeClaimTemplates carry no version label
 release:
   name: jackett
   namespace: media
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "v0.25.57-ls51"
 tests:
   # spec.volumeClaimTemplates is immutable (ValidateImmutableField), so any label that
   # changes with a chart or app version makes every bump an unsyncable diff. These claim

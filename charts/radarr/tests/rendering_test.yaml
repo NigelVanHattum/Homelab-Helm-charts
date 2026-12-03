@@ -2,6 +2,9 @@ suite: rendering behaviour
 release:
   name: radarr
   namespace: media
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "7.0.3.10918-ls328@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7"
 tests:
   - it: renders a StatefulSet named after the release
     templates:
@@ -19,15 +22,14 @@ tests:
           path: spec.replicas
           value: 1
 
-  - it: pulls the linuxserver image and defaults the tag to the chart appVersion
+  - it: fails without image.tag, so no values file can ship a floating tag
     templates:
       - templates/statefulset.yaml
     set:
       image.tag: ""
     asserts:
-      - equal:
-          path: spec.template.spec.containers[0].image
-          value: lscr.io/linuxserver/radarr:7.0.3.10918-ls328
+      - failedTemplate:
+          errorPattern: "image.tag is required"
 
   - it: honours an explicit image tag
     templates:

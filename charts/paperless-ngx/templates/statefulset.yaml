@@ -1,3 +1,4 @@
+{{- include "paperless-ngx.validateImages" . }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -128,7 +129,7 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             - name: PAPERLESS_TIME_ZONE

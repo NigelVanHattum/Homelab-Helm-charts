@@ -4,6 +4,9 @@ release:
   namespace: homebox
 templates:
   - templates/statefulset.yaml
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "0.27.1-rootless@sha256:6bb4472e91d3084d292ce654772e26df765d01aa0d38aa7077a7bb07b7d44ac7"
 tests:
   # Homebox exits on a pepper shorter than 32 bytes, so the chart stops at render time
   # instead of shipping a CrashLoopBackOff.

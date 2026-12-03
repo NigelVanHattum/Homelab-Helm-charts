@@ -5,23 +5,21 @@ release:
 templates:
   - charts/gotenberg/templates/deployment.yaml
   - charts/gotenberg/templates/tests/test-connection.yaml
+# image tags have no default and fail the render when empty.
+set:
+  image.tag: "3.5.1"
+  paperless.redis.image.tag: "7.4.12-alpine3.21"
+  paperless.redis.image.digest: "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f"
+  gotenberg.image.tag: "8.40.0"
+  gotenberg.image.digest: "sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"
+  tika.image.tag: "3.3.3.0-full@sha256:6ef30abd65df4b6c478907904099d0245bdb0e0686f94fb9bc7493558442bb74"
 tests:
-  # The parent pins the Gotenberg image by tag and digest instead of following the subchart's
-  # appVersion. Keep it on 8.x: Gotenberg 9 changes routes and form fields, and paperless-ngx
-  # has not been checked against it.
-  - it: pins the gotenberg image by tag and digest by default
+  - it: renders the pinned gotenberg image by tag and digest
     template: charts/gotenberg/templates/deployment.yaml
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
           value: gotenberg/gotenberg:8.40.0@sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996
-
-  - it: never ships a gotenberg 9 tag or an unpinned tag as the default
-    template: charts/gotenberg/templates/deployment.yaml
-    asserts:
-      - matchRegex:
-          path: spec.template.spec.containers[0].image
-          pattern: ^gotenberg/gotenberg:8\.\d+\.\d+@sha256:[0-9a-f]{64}$
 
   - it: takes the gotenberg image from values
     template: charts/gotenberg/templates/deployment.yaml
