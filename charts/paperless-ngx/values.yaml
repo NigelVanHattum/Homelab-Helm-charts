@@ -10,7 +10,7 @@ image:
   repository: ghcr.io/paperless-ngx/paperless-ngx
   # This sets the pull policy for images.
   pullPolicy: IfNotPresent
-  # Overrides the image tag whose default is the chart appVersion.
+  # -- Required, no default: the deployment pins it, as `<tag>@sha256:<digest>`. An empty value fails the render.
   tag: ""
 
 # This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
@@ -132,12 +132,11 @@ paperless:
     image:
       # -- Redis image repository for the broker this chart deploys.
       repository: redis
-      # -- Redis image tag. A pinned patch release, not a moving `7-alpine`.
-      tag: "7.4.12-alpine3.21"
-      # -- Digest `paperless.redis.image.tag` resolved to when it was pinned. Rendered as
-      # `<tag>@<digest>`, so the tag documents the version and the digest is what gets pulled.
-      # Change both together. Set to `""` to pull by tag instead.
-      digest: "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f"
+      # -- Required, no default: a patch release, never a moving `7-alpine`.
+      tag: ""
+      # -- Digest `paperless.redis.image.tag` resolved to. Rendered as `<tag>@<digest>`; change
+      # both together.
+      digest: ""
       # -- Pull policy for the Redis image.
       pullPolicy: IfNotPresent
 
@@ -296,14 +295,14 @@ affinity: {}
 # `paperless.gotenberg.enabled` is true).
 gotenberg:
   image:
-    # -- Gotenberg image tag. Pinned here rather than left to the subchart's appVersion so the
-    # image only moves with a reviewed change. Stay on 8.x: Gotenberg 9 (subchart 2.x) moves
+    # -- Required when `paperless.gotenberg.enabled`, no default: the subchart's appVersion is not
+    # used. Stay on 8.x: Gotenberg 9 (subchart 2.x) moves
     # `/forms/pdfengines/*` to `/forms/pdf/*` (404) and renames the LibreOffice `pdfa` form field
     # to `nativePdfa` (400). paperless-ngx 3.5.1 pins `gotenberg-client~=1.0`, which sends the
     # Gotenberg 8 route and field, so Gotenberg 9 breaks `.eml` merge and Office conversion.
-    tag: "8.40.0"
+    tag: ""
     # -- Multi-arch index digest for `gotenberg.image.tag`. Update both together.
-    digest: "sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"
+    digest: ""
   chromium:
     # -- Disable JavaScript in Chromium. Paperless renders attacker-authored `.eml` HTML here, and
     # the pinned 8.x image carries unpatched Chromium criticals (fixed only in Gotenberg 9), so
@@ -320,9 +319,9 @@ gotenberg:
 # `paperless.tika.enabled` is true).
 tika:
   image:
-    # -- Tag for the Apache Tika server image, ahead of the subchart's own appVersion
-    # `3.2.2.0-full`. The subchart has no `image.digest` key, so the digest rides in this one
+    # -- Required when `paperless.tika.enabled`, no default: the subchart's own appVersion
+    # `3.2.2.0-full` is not used. The subchart has no `image.digest` key, so the digest rides in this one
     # string and renders as `<tag>@<digest>`; change both together. Stays on the 3.x line:
     # Tika 4 dropped `/tika/form/*` and renamed the `X-TIKA:*` metadata keys, and paperless-ngx
     # pins `tika-client~=1.0`, which speaks only Tika 3.
-    tag: "3.3.3.0-full@sha256:6ef30abd65df4b6c478907904099d0245bdb0e0686f94fb9bc7493558442bb74"
+    tag: ""

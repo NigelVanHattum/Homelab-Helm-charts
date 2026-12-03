@@ -1,5 +1,8 @@
 # CI values: the pepper the chart refuses to render without, and a small PVC so the chart
 # installs on minimal test clusters. Not a credential - it never leaves CI.
+# image.tag has no default, so every render needs it.
+image:
+  tag: "0.27.1-rootless@sha256:6bb4472e91d3084d292ce654772e26df765d01aa0d38aa7077a7bb07b7d44ac7"
 homebox:
   auth:
     apiKeyPepper: "ci-placeholder-pepper-not-a-real-secret-0000"

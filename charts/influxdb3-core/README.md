@@ -1,6 +1,6 @@
 # influxdb3-core
 
-![Version: 0.4.4](https://img.shields.io/badge/Version-0.4.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.12.3](https://img.shields.io/badge/AppVersion-3.12.3-informational?style=flat-square)
+![Version: 0.5.0](https://img.shields.io/badge/Version-0.5.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.12.3](https://img.shields.io/badge/AppVersion-3.12.3-informational?style=flat-square)
 
 A Helm chart for deploying InfluxDB 3 Core on Kubernetes
 
@@ -148,7 +148,7 @@ extraManifests:
 | explorer.image.pullPolicy | string | `"IfNotPresent"` |  |
 | explorer.image.registry | string | `"docker.io"` |  |
 | explorer.image.repository | string | `"influxdata/influxdb3-ui"` |  |
-| explorer.image.tag | string | `"1.12.0"` | Explorer image tag. Pin a version; see https://hub.docker.com/r/influxdata/influxdb3-ui/tags |
+| explorer.image.tag | string | `""` | Required when `explorer.enabled`, no default: the deployment pins it, as `<tag>@sha256:<digest>`. See https://hub.docker.com/r/influxdata/influxdb3-ui/tags |
 | explorer.ingress.annotations | object | `{}` |  |
 | explorer.ingress.className | string | `""` |  |
 | explorer.ingress.enabled | bool | `false` |  |
@@ -186,7 +186,7 @@ extraManifests:
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.registry | string | `"docker.io"` |  |
 | image.repository | string | `"influxdb"` |  |
-| image.tag | string | `""` | Optional explicit tag override. If empty, defaults to "<appVersion>-core". |
+| image.tag | string | `""` | Required, no default: the deployment pins it, as `<tag>@sha256:<digest>`. An empty value fails the render. |
 | imagePullSecrets | list | `[]` |  |
 | ingress.annotations | object | `{}` |  |
 | ingress.className | string | `""` |  |

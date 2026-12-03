@@ -2,6 +2,9 @@ suite: volumeClaimTemplates carry no version label
 release:
   name: mealie
   namespace: mealie
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "v3.31.0"
 tests:
   # spec.volumeClaimTemplates is immutable (ValidateImmutableField), so any label that
   # changes with a chart or app version makes every bump an unsyncable diff. These claim

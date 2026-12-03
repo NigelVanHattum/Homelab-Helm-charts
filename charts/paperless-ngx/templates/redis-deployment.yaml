@@ -19,7 +19,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: redis
-          image: {{ .Values.paperless.redis.image.repository }}:{{ .Values.paperless.redis.image.tag }}{{ with .Values.paperless.redis.image.digest }}@{{ . }}{{ end }}
+          image: {{ .Values.paperless.redis.image.repository }}:{{ required "paperless.redis.image.tag is required: pin it with paperless.redis.image.digest" .Values.paperless.redis.image.tag }}{{ with .Values.paperless.redis.image.digest }}@{{ . }}{{ end }}
           imagePullPolicy: {{ .Values.paperless.redis.image.pullPolicy }}
           ports:
             - containerPort: 6379

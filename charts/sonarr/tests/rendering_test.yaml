@@ -2,6 +2,9 @@ suite: rendering behaviour
 release:
   name: sonarr
   namespace: media
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "4.0.20.3014-ls329@sha256:44b06045a98bc1f237b9ffefc4b28dab64cb29305e4a2a94875ae93b5224e4cc"
 tests:
   - it: renders a StatefulSet named after the release
     templates:
@@ -19,15 +22,14 @@ tests:
           path: spec.replicas
           value: 1
 
-  - it: pulls the linuxserver image and defaults the tag to the chart appVersion
+  - it: fails without image.tag, so no values file can ship a floating tag
     templates:
       - templates/statefulset.yaml
     set:
       image.tag: ""
     asserts:
-      - equal:
-          path: spec.template.spec.containers[0].image
-          value: lscr.io/linuxserver/sonarr:4.0.20.3014-ls329
+      - failedTemplate:
+          errorPattern: "image.tag is required"
 
   - it: honours an explicit image tag
     templates:

@@ -1,6 +1,6 @@
 # mailflow
 
-![Version: 0.2.1](https://img.shields.io/badge/Version-0.2.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 4.5.1](https://img.shields.io/badge/AppVersion-4.5.1-informational?style=flat-square)
+![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 4.5.1](https://img.shields.io/badge/AppVersion-4.5.1-informational?style=flat-square)
 
 A Helm chart for MailFlow - a self-hosted, unified webmail client
 
@@ -278,7 +278,7 @@ so a rollout never runs two of either beside each other.
 | frontend.tlsMode | string | `"off"` | `TLS_MODE`, how the 4.4+ Caddy frontend serves the app. `off` is the only value this chart renders: it publishes port 80 alone, for an ingress that terminates TLS, while the image's other two modes (`self-signed`, `letsencrypt`) serve HTTPS on 443. Always rendered, never empty, and the chart refuses anything else: an unset `TLS_MODE` means `self-signed` to the image, which behind Traefik serves a certificate no browser accepts. |
 | fullnameOverride | string | `""` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
-| image.tag | string | `""` | Tag for both MailFlow images. Upstream releases backend and frontend together, so one value moves both. Defaults to the chart `appVersion`. |
+| image.tag | string | `""` | Required, no default: tag for both MailFlow images, as `<tag>@sha256:<digest>`. Upstream releases backend and frontend together, so one value moves both. An empty value fails the render. |
 | imageCache | object | `{"path":"/var/cache/mailflow/images","sizeLimit":"1Gi"}` | `IMAGE_CACHE_DIR` and the `emptyDir` the backend mounts there, from one value so the variable and the mount path cannot drift apart. Keep `IMAGE_CACHE_MAX_MB` (512 by default in the application) below `imageCache.sizeLimit`, or the kubelet evicts the pod before MailFlow prunes the cache itself. |
 | imagePullSecrets | list | `[]` |  |
 | ingress | object | `{"annotations":{},"className":"","enabled":false,"hosts":[{"host":"chart-example.local","paths":[{"path":"/","pathType":"ImplementationSpecific"}]}],"tls":[]}` | Routes to the frontend Service. Multi-host: MailFlow is reached on every host listed. |
@@ -297,10 +297,10 @@ so a rollout never runs two of either beside each other.
 | redis.auth.existingSecretKey | string | `"redis-password"` | Key inside it. |
 | redis.dataSizeLimit | string | `"1Gi"` | `emptyDir` at `/data`, never a PVC: nothing here survives the pod on purpose. |
 | redis.enabled | bool | `false` | Only for an `image.tag` pinned back before 4.4.0, which is where MailFlow kept sessions and short-lived keys in Redis; 4.4.0 moved them to Postgres and ignores `REDIS_URL`. `true` deploys the Redis below and then also needs `redis.auth.existingSecret`; an external one goes in `backend.redisUrl` instead. The chart refuses to render a pre-4.4.0 tag with neither. |
-| redis.image.digest | string | `"sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"` | Digest `redis.image.tag` resolved to when it was pinned. Rendered as `<tag>@<digest>`, so the tag documents the version and the digest is what gets pulled. Change both together. Set to `""` to pull by tag instead. |
+| redis.image.digest | string | `""` | Digest `redis.image.tag` resolved to. Rendered as `<tag>@<digest>`; change both together. |
 | redis.image.pullPolicy | string | `"IfNotPresent"` |  |
 | redis.image.repository | string | `"redis"` |  |
-| redis.image.tag | string | `"7.4.12-alpine3.22"` | A pinned patch release, not a moving `7-alpine`. |
+| redis.image.tag | string | `""` | Required when `redis.enabled`, no default: a patch release, never a moving `7-alpine`. |
 | redis.livenessProbe.exec.command[0] | string | `"redis-cli"` |  |
 | redis.livenessProbe.exec.command[1] | string | `"ping"` |  |
 | redis.podSecurityContext | object | `{"fsGroup":1000,"runAsGroup":1000,"runAsNonRoot":true,"runAsUser":999}` | uid 999 / gid 1000, the `redis` user in the image. Required, not hardening: at uid 0 the entrypoint takes its root branch and `chown`s `/data` then `gosu`s, both of which `drop: [ALL]` forbids, and it runs under `set -e`, so the container exits before `redis-server`. `fsGroup` is what makes the `emptyDir` writable for that gid. |

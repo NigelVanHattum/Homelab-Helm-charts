@@ -33,7 +33,7 @@ spec:
         - name: {{ .Chart.Name }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: ghcr.io/mealie-recipes/mealie:{{ .Values.image.tag | default .Chart.AppVersion }}
+          image: ghcr.io/mealie-recipes/mealie:{{ required "image.tag is required: pin it as <tag>@sha256:<digest>" .Values.image.tag }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http

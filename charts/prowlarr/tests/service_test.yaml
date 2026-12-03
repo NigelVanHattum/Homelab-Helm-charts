@@ -2,6 +2,9 @@ suite: service and ingress
 release:
   name: prowlarr
   namespace: media
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "3.1.0.5799-ls170@sha256:2806c9b763810589c42157730d547c293639e55c7610e9f5069314854639ec48"
 tests:
   - it: exposes the service port and targets the application port
     templates:

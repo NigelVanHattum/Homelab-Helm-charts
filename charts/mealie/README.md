@@ -1,6 +1,6 @@
 # mealie
 
-![Version: 0.2.6](https://img.shields.io/badge/Version-0.2.6-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v3.31.0](https://img.shields.io/badge/AppVersion-v3.31.0-informational?style=flat-square)
+![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v3.31.0](https://img.shields.io/badge/AppVersion-v3.31.0-informational?style=flat-square)
 
 A Helm chart for Kubernetes
 
@@ -17,7 +17,7 @@ A Helm chart for Kubernetes
 | argocdHooks.preSyncNotification.signalApiUrl | string | `"http://signal-api:8080"` | Full URL to the signal-cli-rest-api instance (e.g. http://signal-api.signal.svc.cluster.local:8080) |
 | fullnameOverride | string | `""` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
-| image.tag | string | `""` |  |
+| image.tag | string | `""` | Required, no default: the deployment pins it, as `<tag>@sha256:<digest>`. An empty value fails the render. |
 | imagePullSecrets | list | `[]` |  |
 | ingress.annotations | object | `{}` |  |
 | ingress.className | string | `""` |  |

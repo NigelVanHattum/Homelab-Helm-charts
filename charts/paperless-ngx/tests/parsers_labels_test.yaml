@@ -9,6 +9,14 @@ templates:
 release:
   name: paperless-ngx
   namespace: paperless-ngx
+# image tags have no default and fail the render when empty.
+set:
+  image.tag: "3.5.1"
+  paperless.redis.image.tag: "7.4.12-alpine3.21"
+  paperless.redis.image.digest: "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f"
+  gotenberg.image.tag: "8.40.0"
+  gotenberg.image.digest: "sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"
+  tika.image.tag: "3.3.3.0-full@sha256:6ef30abd65df4b6c478907904099d0245bdb0e0686f94fb9bc7493558442bb74"
 tests:
   - it: selector labels match the rendered pods
     templates:

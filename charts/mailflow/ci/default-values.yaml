@@ -31,3 +31,6 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
+# image.tag has no default, so every render needs it.
+image:
+  tag: "4.5.1"

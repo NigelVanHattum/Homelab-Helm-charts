@@ -309,7 +309,7 @@ Image reference
 {{- define "influxdb3-core.image" -}}
 {{- $registry := .Values.image.registry }}
 {{- $repository := .Values.image.repository }}
-{{- $tag := .Values.image.tag | default (printf "%s-core" .Chart.AppVersion) }}
+{{- $tag := required "image.tag is required: pin it as <tag>@sha256:<digest>" .Values.image.tag }}
 {{- printf "%s/%s:%s" $registry $repository $tag }}
 {{- end }}
 
@@ -444,7 +444,7 @@ Explorer common labels
 helm.sh/chart: {{ include "influxdb3-core.chart" . }}
 {{ include "influxdb3-core.explorer.selectorLabels" . }}
 {{- if .Values.explorer.image.tag }}
-app.kubernetes.io/version: {{ .Values.explorer.image.tag | quote }}
+app.kubernetes.io/version: {{ regexReplaceAll "@.*" .Values.explorer.image.tag "" | trunc 63 | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
@@ -455,7 +455,7 @@ Explorer image reference
 {{- define "influxdb3-core.explorer.image" -}}
 {{- $registry := .Values.explorer.image.registry }}
 {{- $repository := .Values.explorer.image.repository }}
-{{- $tag := .Values.explorer.image.tag | default "latest" }}
+{{- $tag := required "explorer.image.tag is required when explorer.enabled: pin it as <tag>@sha256:<digest>" .Values.explorer.image.tag }}
 {{- printf "%s/%s:%s" $registry $repository $tag }}
 {{- end }}
 

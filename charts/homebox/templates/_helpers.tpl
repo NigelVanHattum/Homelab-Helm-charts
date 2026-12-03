@@ -51,11 +51,10 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
-The container image: image.tag wins, else the appVersion with the variant suffix.
+The container image. image.tag has no default.
 */}}
 {{- define "homebox.image" -}}
-{{- $tag := .Values.image.tag | default (printf "%s%s" .Chart.AppVersion .Values.image.variant) -}}
-{{- printf "%s:%s" .Values.image.repository $tag -}}
+{{- printf "%s:%s" .Values.image.repository (required "image.tag is required: pin it as <tag>@sha256:<digest>" .Values.image.tag) -}}
 {{- end }}
 
 {{/*

@@ -4,6 +4,11 @@ release:
   namespace: mailflow
 templates:
   - templates/frontend.yaml
+# image tags have no default and fail the render when empty.
+set:
+  image.tag: "4.5.1"
+  redis.image.tag: "7.4.12-alpine3.22"
+  redis.image.digest: "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
 tests:
   - it: pins the frontend image to the same tag as the backend
     asserts:

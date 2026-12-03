@@ -3,6 +3,7 @@ release:
   name: homebox
   namespace: homebox
 set:
+  image.tag: "0.27.1-rootless@sha256:6bb4472e91d3084d292ce654772e26df765d01aa0d38aa7077a7bb07b7d44ac7"
   homebox.auth.apiKeyPepper: "placeholder-pepper-for-unit-tests-0000"
 tests:
   - it: StatefulSet pod mounts no ServiceAccount token

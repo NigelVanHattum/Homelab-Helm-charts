@@ -2,6 +2,9 @@ suite: pod hardening
 release:
   name: radarr
   namespace: media
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "7.0.3.10918-ls328@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7"
 tests:
   - it: StatefulSet pod mounts no ServiceAccount token
     templates:

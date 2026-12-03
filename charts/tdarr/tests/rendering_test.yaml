@@ -2,6 +2,9 @@ suite: rendering behaviour
 release:
   name: tdarr
   namespace: plex-management
+# image.tag has no default and fails the render when empty.
+set:
+  image.tag: "3.10.00@sha256:98137b694eed678f14ebc5f1d594d87ff8086df5cbc04203a15a53d95fe518b7"
 tests:
   - it: renders a StatefulSet on the tdarr image
     templates:
@@ -11,7 +14,7 @@ tests:
           of: StatefulSet
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/haveagitgat/tdarr:3.10.00
+          value: ghcr.io/haveagitgat/tdarr:3.10.00@sha256:98137b694eed678f14ebc5f1d594d87ff8086df5cbc04203a15a53d95fe518b7
 
   - it: honours an explicit image tag
     templates:
@@ -22,6 +25,15 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].image
           value: ghcr.io/haveagitgat/tdarr:2.45.01
+
+  - it: fails without image.tag, so no values file can ship a floating tag
+    templates:
+      - templates/statefulset.yaml
+    set:
+      image.tag: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "image.tag is required"
 
   - it: mounts the server and config volumes at the paths tdarr expects
     templates:

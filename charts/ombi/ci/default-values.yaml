@@ -1,0 +1,3 @@
+# image.tag has no default, so every render needs it.
+image:
+  tag: "v4.53.10-ls279@sha256:d72b80ed213650db5eb6dfeb7b35449007712948292bd981a4cd87965a73ccff"

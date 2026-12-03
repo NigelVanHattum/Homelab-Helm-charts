@@ -1,6 +1,6 @@
 # paperless-ngx
 
-![Version: 1.6.0](https://img.shields.io/badge/Version-1.6.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
+![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
 
 A Helm chart for Paperless-ngx - A community-supported open-source document management system
 
@@ -118,12 +118,12 @@ worth re-testing paperless-ngx against Gotenberg 9 and dropping the 8.x pin.
 | fullnameOverride | string | `""` |  |
 | gotenberg.chromium.allowList | string | `"^file:///tmp/.*"` | Chromium outbound allow-list. Gotenberg writes each request's uploaded files under `/tmp/<uuid>/`, and a non-matching URL is refused, so Chromium loads the uploaded `.eml` page and nothing else: no tracking pixels, no remote script or media, no cluster-internal fetch. Same value as upstream's `docker-compose.*-tika.yml`. |
 | gotenberg.chromium.disableJavaScript | bool | `true` | Disable JavaScript in Chromium. Paperless renders attacker-authored `.eml` HTML here, and the pinned 8.x image carries unpatched Chromium criticals (fixed only in Gotenberg 9), so scripting stays off. Paperless' own mail template is static HTML; upstream's `docker-compose.*-tika.yml` sets the same flag. |
-| gotenberg.image.digest | string | `"sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"` | Multi-arch index digest for `gotenberg.image.tag`. Update both together. |
-| gotenberg.image.tag | string | `"8.40.0"` | Gotenberg image tag. Pinned here rather than left to the subchart's appVersion so the image only moves with a reviewed change. Stay on 8.x: Gotenberg 9 (subchart 2.x) moves `/forms/pdfengines/*` to `/forms/pdf/*` (404) and renames the LibreOffice `pdfa` form field to `nativePdfa` (400). paperless-ngx 3.5.1 pins `gotenberg-client~=1.0`, which sends the Gotenberg 8 route and field, so Gotenberg 9 breaks `.eml` merge and Office conversion. |
+| gotenberg.image.digest | string | `""` | Multi-arch index digest for `gotenberg.image.tag`. Update both together. |
+| gotenberg.image.tag | string | `""` | Required when `paperless.gotenberg.enabled`, no default: the subchart's appVersion is not used. Stay on 8.x: Gotenberg 9 (subchart 2.x) moves `/forms/pdfengines/*` to `/forms/pdf/*` (404) and renames the LibreOffice `pdfa` form field to `nativePdfa` (400). paperless-ngx 3.5.1 pins `gotenberg-client~=1.0`, which sends the Gotenberg 8 route and field, so Gotenberg 9 breaks `.eml` merge and Office conversion. |
 | httpRoute | object | `{"annotations":{},"enabled":false,"hostnames":["chart-example.local"],"parentRefs":[{"name":"gateway","sectionName":"http"}],"rules":[{"matches":[{"path":{"type":"PathPrefix","value":"/headers"}}]}]}` | Expose the service via gateway-api HTTPRoute Requires Gateway API resources and suitable controller installed within the cluster (see: https://gateway-api.sigs.k8s.io/guides/) |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"ghcr.io/paperless-ngx/paperless-ngx"` |  |
-| image.tag | string | `""` |  |
+| image.tag | string | `""` | Required, no default: the deployment pins it, as `<tag>@sha256:<digest>`. An empty value fails the render. |
 | imagePullSecrets | list | `[]` |  |
 | ingress.annotations | object | `{}` |  |
 | ingress.className | string | `""` |  |
@@ -188,10 +188,10 @@ worth re-testing paperless-ngx against Gotenberg 9 and dropping the 8.x pin.
 | paperless.persistence.media.size | string | `"50Gi"` |  |
 | paperless.persistence.media.storageClass | string | `""` |  |
 | paperless.persistence.media.useExistingPvc | string | `""` |  |
-| paperless.redis.image.digest | string | `"sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f"` | Digest `paperless.redis.image.tag` resolved to when it was pinned. Rendered as `<tag>@<digest>`, so the tag documents the version and the digest is what gets pulled. Change both together. Set to `""` to pull by tag instead. |
+| paperless.redis.image.digest | string | `""` | Digest `paperless.redis.image.tag` resolved to. Rendered as `<tag>@<digest>`; change both together. |
 | paperless.redis.image.pullPolicy | string | `"IfNotPresent"` | Pull policy for the Redis image. |
 | paperless.redis.image.repository | string | `"redis"` | Redis image repository for the broker this chart deploys. |
-| paperless.redis.image.tag | string | `"7.4.12-alpine3.21"` | Redis image tag. A pinned patch release, not a moving `7-alpine`. |
+| paperless.redis.image.tag | string | `""` | Required, no default: a patch release, never a moving `7-alpine`. |
 | paperless.tika.enabled | bool | `true` |  |
 | paperless.tika.url | string | `""` |  |
 | podAnnotations | object | `{}` |  |
@@ -204,7 +204,7 @@ worth re-testing paperless-ngx against Gotenberg 9 and dropping the 8.x pin.
 | securityContext | object | `{}` |  |
 | service.port | int | `8000` |  |
 | service.type | string | `"ClusterIP"` |  |
-| tika.image.tag | string | `"3.3.3.0-full@sha256:6ef30abd65df4b6c478907904099d0245bdb0e0686f94fb9bc7493558442bb74"` | Tag for the Apache Tika server image, ahead of the subchart's own appVersion `3.2.2.0-full`. The subchart has no `image.digest` key, so the digest rides in this one string and renders as `<tag>@<digest>`; change both together. Stays on the 3.x line: Tika 4 dropped `/tika/form/*` and renamed the `X-TIKA:*` metadata keys, and paperless-ngx pins `tika-client~=1.0`, which speaks only Tika 3. |
+| tika.image.tag | string | `""` | Required when `paperless.tika.enabled`, no default: the subchart's own appVersion `3.2.2.0-full` is not used. The subchart has no `image.digest` key, so the digest rides in this one string and renders as `<tag>@<digest>`; change both together. Stays on the 3.x line: Tika 4 dropped `/tika/form/*` and renamed the `X-TIKA:*` metadata keys, and paperless-ngx pins `tika-client~=1.0`, which speaks only Tika 3. |
 | tolerations | list | `[]` |  |
 | volumeMounts | list | `[]` |  |
 | volumes | list | `[]` |  |
