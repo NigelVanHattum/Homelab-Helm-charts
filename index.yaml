@@ -103,6 +103,16 @@ entries:
   heimdall:
   - apiVersion: v2
     appVersion: v2.8.4-ls376
+    created: "2026-12-03T23:26:01.951354573Z"
+    description: A Helm chart for Kubernetes
+    digest: 69ee28e3e80c0f760c97dfebd3bc4973b561c960253c76879bf7ca204a3fdf37
+    name: heimdall
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/heimdall-0.2.0/heimdall-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
+    appVersion: v2.8.4-ls376
     created: "2026-11-29T22:15:29.500937664Z"
     description: A Helm chart for Kubernetes
     digest: 3ee08ed1e927802991f09a8fac02d5608a9f4338552c51db0a381600c7ee7758
@@ -142,6 +152,29 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/heimdall-0.1.1/heimdall-0.1.1.tgz
     version: 0.1.1
   homebox:
+  - apiVersion: v2
+    appVersion: 0.27.1
+    created: "2026-12-03T23:26:02.118834455Z"
+    description: A Helm chart for Homebox - a self-hosted home inventory management
+      system
+    digest: ed1d20219f9c226d1d66380c79e107edfe10d5ffa29d9839395604d2959503ed
+    home: https://homebox.software/en/
+    icon: https://homebox.software/favicon.svg
+    keywords:
+    - homebox
+    - inventory
+    - home-inventory
+    - self-hosted
+    maintainers:
+    - name: NigelVanHattum
+    name: homebox
+    sources:
+    - https://github.com/sysadminsmedia/homebox
+    - https://homebox.software/en/quick-start/configure/
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/homebox-0.2.0/homebox-0.2.0.tgz
+    version: 0.2.0
   - apiVersion: v2
     appVersion: 0.27.1
     created: "2026-11-11T23:11:13.055902831Z"
@@ -189,6 +222,30 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/homebox-0.1.0/homebox-0.1.0.tgz
     version: 0.1.0
   influxdb3-core:
+  - apiVersion: v2
+    appVersion: 3.12.3
+    created: "2026-12-03T23:26:02.310430252Z"
+    description: A Helm chart for deploying InfluxDB 3 Core on Kubernetes
+    digest: 9fe5ba36ee8d8885d36c2dbb9d5d185eb5200544ea9b39c9cd50cb78b107af57
+    home: https://www.influxdata.com/products/influxdb/
+    icon: https://www.influxdata.com/wp-content/uploads/influxdata-logo.svg
+    keywords:
+    - influxdb
+    - time-series
+    - database
+    - metrics
+    - iot
+    - open-source
+    maintainers:
+    - name: NigelVanHattum
+    name: influxdb3-core
+    sources:
+    - https://github.com/influxdata/influxdb
+    - https://docs.influxdata.com/influxdb3/core/
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/influxdb3-core-0.5.0/influxdb3-core-0.5.0.tgz
+    version: 0.5.0
   - apiVersion: v2
     appVersion: 3.12.3
     created: "2026-11-30T23:19:03.427121186Z"
@@ -432,6 +489,16 @@ entries:
   jackett:
   - apiVersion: v2
     appVersion: v0.25.57-ls51
+    created: "2026-12-03T23:26:02.559071388Z"
+    description: A Helm chart for Kubernetes
+    digest: 59259dd17b1d64ab4058d5105b52fc84bb19f328125a19bd41dbfe4c7ace7e8a
+    name: jackett
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/jackett-0.2.0/jackett-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
+    appVersion: v0.25.57-ls51
     created: "2026-11-29T22:15:29.728121882Z"
     description: A Helm chart for Kubernetes
     digest: 67e0f14b9a98292aa47f2b7119a011dbb3034ef7cbd2d047919dbb0d105047b2
@@ -656,6 +723,27 @@ entries:
   mailflow:
   - apiVersion: v2
     appVersion: 4.5.1
+    created: "2026-12-03T23:26:02.760132098Z"
+    description: A Helm chart for MailFlow - a self-hosted, unified webmail client
+    digest: fc246e6084b67c95bb905676f5df6a79db62a40de43ce0022f5315a6c5299e5a
+    home: https://github.com/maathimself/mailflow
+    keywords:
+    - mailflow
+    - webmail
+    - email
+    - imap
+    - self-hosted
+    maintainers:
+    - name: NigelVanHattum
+    name: mailflow
+    sources:
+    - https://github.com/maathimself/mailflow
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/mailflow-0.3.0/mailflow-0.3.0.tgz
+    version: 0.3.0
+  - apiVersion: v2
+    appVersion: 4.5.1
     created: "2026-11-29T21:27:10.660814215Z"
     description: A Helm chart for MailFlow - a self-hosted, unified webmail client
     digest: 7ad649fc40124dddc7767d62eac509f487c92c54c0940a9a057e6d48287473bf
@@ -718,6 +806,16 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/mailflow-0.1.0/mailflow-0.1.0.tgz
     version: 0.1.0
   mealie:
+  - apiVersion: v2
+    appVersion: v3.31.0
+    created: "2026-12-03T23:26:02.92521023Z"
+    description: A Helm chart for Kubernetes
+    digest: 6e804a41e0b749cab59e7eab10827bf1ec0fe9fc82f2e666b18c275dd72ee7f1
+    name: mealie
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/mealie-0.3.0/mealie-0.3.0.tgz
+    version: 0.3.0
   - apiVersion: v2
     appVersion: v3.31.0
     created: "2026-11-29T22:15:29.964516091Z"
@@ -789,6 +887,16 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/mealie-0.1.0/mealie-0.1.0.tgz
     version: 0.1.0
   ombi:
+  - apiVersion: v2
+    appVersion: v4.53.10-ls279
+    created: "2026-12-03T23:26:03.143794201Z"
+    description: A Helm chart for Kubernetes
+    digest: ae9a2e58940652e655a5ccc1c902ed9c3a8e04a3f308ba01a97779a58151b400
+    name: ombi
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/ombi-0.2.0/ombi-0.2.0.tgz
+    version: 0.2.0
   - apiVersion: v2
     appVersion: v4.53.10-ls279
     created: "2026-11-29T22:15:30.151950367Z"
@@ -1114,6 +1222,26 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/paperclip-0.1.0/paperclip-0.1.0.tgz
     version: 0.1.0
   paperless-ngx:
+  - apiVersion: v2
+    appVersion: 3.5.1
+    created: "2026-12-03T23:26:03.382800025Z"
+    dependencies:
+    - condition: paperless.tika.enabled
+      name: tika
+      repository: https://apache.jfrog.io/artifactory/tika
+      version: 3.2.2
+    - condition: paperless.gotenberg.enabled
+      name: gotenberg
+      repository: https://maikumori.github.io/helm-charts
+      version: 1.31.0
+    description: A Helm chart for Paperless-ngx - A community-supported open-source
+      document management system
+    digest: dae8294535845beb38b77dcf6522c91a652487e17935776086da3037003bf49e
+    name: paperless-ngx
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/paperless-ngx-2.0.0/paperless-ngx-2.0.0.tgz
+    version: 2.0.0
   - apiVersion: v2
     appVersion: 3.5.1
     created: "2026-12-03T00:10:04.785155031Z"
@@ -1495,6 +1623,37 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/paperless-ngx-1.0.0/paperless-ngx-1.0.0.tgz
     version: 1.0.0
   plex-management:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-12-03T23:26:03.649752418Z"
+    dependencies:
+    - condition: prowlarr.enabled
+      name: prowlarr
+      repository: file://../prowlarr
+      version: 0.2.0
+    - condition: sonarr.enabled
+      name: sonarr
+      repository: file://../sonarr
+      version: 0.2.0
+    - condition: radarr.enabled
+      name: radarr
+      repository: file://../radarr
+      version: 0.2.0
+    - condition: ombi.enabled
+      name: ombi
+      repository: file://../ombi
+      version: 0.2.0
+    - condition: tdarr.enabled
+      name: tdarr
+      repository: file://../tdarr
+      version: 0.2.0
+    description: A Helm chart for Kubernetes
+    digest: e27d248ce9ec638461319e81980bb7cb11fd22af97704a369d36eee074944559
+    name: plex-management
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/plex-management-0.2.0/plex-management-0.2.0.tgz
+    version: 0.2.0
   - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-29T22:30:10.647277932Z"
@@ -2024,6 +2183,16 @@ entries:
   prowlarr:
   - apiVersion: v2
     appVersion: 3.1.0.5799-ls170
+    created: "2026-12-03T23:26:03.808465545Z"
+    description: A Helm chart for Kubernetes
+    digest: 155973e3fcc642d530cfe79dbaa47b470a7fb129cd668cae60551b1f0c60e613
+    name: prowlarr
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/prowlarr-0.2.0/prowlarr-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
+    appVersion: 3.1.0.5799-ls170
     created: "2026-11-29T22:15:30.604850654Z"
     description: A Helm chart for Kubernetes
     digest: d7658330f100af7136ecfe1bdd8b92bdc6535e36b1924da8b2e94b99bc4a5c3f
@@ -2073,6 +2242,16 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/prowlarr-0.1.0/prowlarr-0.1.0.tgz
     version: 0.1.0
   radarr:
+  - apiVersion: v2
+    appVersion: 7.0.3.10918-ls328
+    created: "2026-12-03T23:26:04.030525474Z"
+    description: A Helm chart for Kubernetes
+    digest: 9796a05ac6ac2af505e0de46a941b569ef00b6fe6cc431dafc7cb5696ddb8d4e
+    name: radarr
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/radarr-0.2.0/radarr-0.2.0.tgz
+    version: 0.2.0
   - apiVersion: v2
     appVersion: 7.0.3.10918-ls328
     created: "2026-11-29T22:15:30.835450721Z"
@@ -2196,6 +2375,16 @@ entries:
   sonarr:
   - apiVersion: v2
     appVersion: 4.0.20.3014-ls329
+    created: "2026-12-03T23:26:04.188544891Z"
+    description: A Helm chart for Kubernetes
+    digest: 55891927e187eafb25f21ec8e78be38dc1b940cfc4f8f9652f19d5626672982c
+    name: sonarr
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/sonarr-0.2.0/sonarr-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
+    appVersion: 4.0.20.3014-ls329
     created: "2026-11-29T22:15:31.073470008Z"
     description: A Helm chart for Kubernetes
     digest: 84e1a9c7158a095964ffee34ae09872eebd34cfc53e30cbf97917b721fede2ee
@@ -2285,6 +2474,16 @@ entries:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/sonarr-0.1.0/sonarr-0.1.0.tgz
     version: 0.1.0
   tdarr:
+  - apiVersion: v2
+    appVersion: 3.10.00
+    created: "2026-12-03T23:26:04.5021697Z"
+    description: A Helm chart for Kubernetes
+    digest: 528ad42b0aa16c16890fd3e8077b84395585cc94dc1cfa9936ae94605d054851
+    name: tdarr
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/tdarr-0.2.0/tdarr-0.2.0.tgz
+    version: 0.2.0
   - apiVersion: v2
     appVersion: 3.10.00
     created: "2026-11-29T22:15:31.286395177Z"
@@ -2398,6 +2597,16 @@ entries:
   terraform-mcp-server:
   - apiVersion: v2
     appVersion: 0.5.2
+    created: "2026-12-03T23:26:04.786849319Z"
+    description: A Helm chart for Terraform MCP Server
+    digest: 509ea533ec39dc43c5b8a37f845ef46508ef7932662c77d629281069204dd29d
+    name: terraform-mcp-server
+    type: application
+    urls:
+    - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/terraform-mcp-server-0.3.0/terraform-mcp-server-0.3.0.tgz
+    version: 0.3.0
+  - apiVersion: v2
+    appVersion: 0.5.2
     created: "2026-11-11T23:25:10.451505565Z"
     description: A Helm chart for Terraform MCP Server
     digest: 10ffa4b7faa7d335fb79d22566e7f3d157491540701e58621805745cf153bb1b
@@ -2436,4 +2645,4 @@ entries:
     urls:
     - https://github.com/NigelVanHattum/Homelab-Helm-charts/releases/download/terraform-mcp-server-0.1.0/terraform-mcp-server-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T00:10:04.785376973Z"
+generated: "2026-12-03T23:26:04.787484772Z"
