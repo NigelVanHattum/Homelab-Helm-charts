@@ -5,8 +5,7 @@ name: upstream-gotenberg-watch
 # Moving to Gotenberg 9 needs two upstream steps, and this checks both weekly:
 #   1. gotenberg-client publishes a release that supports Gotenberg 9;
 #   2. paperless-ngx raises its gotenberg-client pin, on main or in a release.
-# Either one opens an issue here. Renovate cannot do this: it tracks pins this repo owns, and
-# neither of these is one, so a Renovate PR would release a chart for a comment change.
+# Either one opens an issue here.
 #
 # Each finding opens its issue once: an issue with the same title, open or closed, suppresses
 # it, so closing the issue acknowledges the finding. A pyproject.toml the pin cannot be read
@@ -14,7 +13,7 @@ name: upstream-gotenberg-watch
 
 on:
   schedule:
-    # Monday, after the Renovate run, so both land in the same weekly review.
+    # Monday, ahead of the weekly chart review.
     - cron: "41 5 * * 1"
   workflow_dispatch:
 
