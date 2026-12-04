@@ -45,9 +45,8 @@ jobs:
           helm repo add maikumori https://maikumori.github.io/helm-charts
           helm repo update
 
-      # READMEs are regenerated here, on master, rather than in every PR: Renovate PRs
-      # leave them alone (helm-docs-pr.yaml skips them), so the packaged chart and the
-      # repository both get a README that matches the merged Chart.yaml and values.yaml.
+      # READMEs are regenerated here, on master, so the packaged chart and the repository
+      # both get a README that matches the merged Chart.yaml and values.yaml.
       - name: Install helm-docs
         run: .github/scripts/install_helm_docs.sh
 
@@ -107,9 +106,8 @@ jobs:
       - name: Docs App token
         id: docs-token
         if: steps.docs.outputs.changed == 'true'
-        # A separate App from Renovate's: this one sits on master's bypass list for
-        # required reviews, so it must hold nothing but contents: write on this repo,
-        # and only this step mints it. Renovate's App stays PR-only.
+        # This App sits on master's bypass list for required reviews, so it must hold
+        # nothing but contents: write on this repo, and only this step mints it.
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.DOCS_APP_CLIENT_ID }}

@@ -29,17 +29,11 @@ jobs:
         # helm-docs exits 0 on a broken template but still commits a truncated README (HOMAAA-221).
         run: .github/scripts/check_helm_docs_render.sh .
 
-      # Renovate PRs only verify the render above. Their README goes stale on purpose:
-      # release.yaml regenerates every README on master after the merge. Pushing here
-      # would commit as github-actions[bot] on top of Renovate's commit, and GitHub holds
-      # that commit's runs for approval and Renovate stops updating the branch.
       - name: Run helm-docs
-        if: github.event.pull_request.user.login != 'renovate-homelab132324[bot]'
         # Keep options equal to check_helm_docs_render.sh.
         run: helm-docs --values-file values.yaml --output-file README.md --template-files README.md.gotmpl --chart-search-root .
 
       - name: Push README changes
-        if: github.event.pull_request.user.login != 'renovate-homelab132324[bot]'
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
