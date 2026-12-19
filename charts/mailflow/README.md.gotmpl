@@ -228,6 +228,28 @@ Nothing here deploys PostgreSQL. Point `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER
 `DB_PASSWORD` at one through `backend.env`. From 4.4.0 it also holds the sessions, so it is the
 only thing MailFlow keeps state in.
 
+## Scheduled jobs
+
+`cronJobs` runs extra CronJobs beside MailFlow, for work upstream does not do, such as keeping a
+database index. Empty by default. `env` follows the same rule as `backend.env`: a credential
+(`PGPASSWORD` included) as a plain `value` fails to render.
+
+```yaml
+cronJobs:
+  db-index:
+    schedule: "30 4 * * *"
+    image: ghcr.io/cloudnative-pg/postgresql:<tag>@sha256:<digest>
+    command: [psql, -v, ON_ERROR_STOP=1, -c, "CREATE INDEX CONCURRENTLY IF NOT EXISTS ..."]
+    env:
+      - name: PGPASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: mailflow-database
+            key: password
+```
+
+A new entry first runs at its next `schedule`, not on install.
+
 ## State
 
 Neither the image cache nor Redis claims a PVC.

@@ -237,6 +237,26 @@ redis:
         - ping
   startupProbe: {}
 
+# -- Scheduled jobs beside MailFlow, such as database maintenance, keyed by name: each renders the
+# CronJob `<fullname>-<key>`. `schedule` and `image` are required. Also read: `timeZone`,
+# `suspend`, `concurrencyPolicy` (`Forbid`), `backoffLimit` (1), `activeDeadlineSeconds`,
+# `command`, `args`, `env`, `resources`, `podSecurityContext` and `securityContext`. The two
+# security contexts default to non-root, no capabilities and a read-only root filesystem; setting
+# one replaces it whole. `null` drops an entry.
+cronJobs: {}
+  # db-index:
+  #   schedule: "30 4 * * *"
+  #   image: ghcr.io/cloudnative-pg/postgresql:<tag>@sha256:<digest>
+  #   command: [psql, -v, ON_ERROR_STOP=1, -c, "CREATE INDEX CONCURRENTLY IF NOT EXISTS ..."]
+  #   env:
+  #     - name: PGHOST
+  #       value: mailflow-rw.cnpg.svc.cluster.local
+  #     - name: PGPASSWORD
+  #       valueFrom:
+  #         secretKeyRef:
+  #           name: mailflow-database
+  #           key: password
+
 # -- Routes to the frontend Service. Multi-host: MailFlow is reached on every host listed.
 ingress:
   enabled: false

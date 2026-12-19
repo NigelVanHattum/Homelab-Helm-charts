@@ -183,6 +183,20 @@ yes
 {{- end }}
 
 {{/*
+Name of one entry in cronJobs. Kubernetes caps a CronJob name at 52 characters; truncating could
+give two entries the same name, so a longer one fails instead.
+
+  {{ include "mailflow.cronJobName" (dict "root" . "name" "db-index") }}
+*/}}
+{{- define "mailflow.cronJobName" -}}
+{{- $name := printf "%s-%s" (include "mailflow.fullname" .root) .name -}}
+{{- if gt (len $name) 52 -}}
+{{- fail (printf "cronJobs.%s renders the name %s, longer than the 52 characters Kubernetes allows a CronJob: shorten the key" .name $name) -}}
+{{- end -}}
+{{- $name -}}
+{{- end }}
+
+{{/*
 Every guardrail that has to hold before anything renders. A duplicate name in a raw env list
 would leave the winner to the kubelet, and a plain secret value would land in the workload
 spec, which ClusterRole view reads. README: "Configuration" and "Secrets".
@@ -210,6 +224,13 @@ spec, which ClusterRole view reads. README: "Configuration" and "Secrets".
 {{- end -}}
 {{- if and (has $name $secrets) (hasKey $entry "value") -}}
 {{- fail (printf "%s.env sets %s as a plain value, which lands in the workload spec: use valueFrom.secretKeyRef, pointing at a Secret Terraform owns" $component $name) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- range $job, $spec := .Values.cronJobs -}}
+{{- range $entry := ($spec | default dict).env | default list -}}
+{{- if and (has ($entry.name | default "") (append $secrets "PGPASSWORD")) (hasKey $entry "value") -}}
+{{- fail (printf "cronJobs.%s.env sets %s as a plain value, which lands in the workload spec: use valueFrom.secretKeyRef, pointing at a Secret Terraform owns" $job $entry.name) -}}
 {{- end -}}
 {{- end -}}
 {{- end -}}
