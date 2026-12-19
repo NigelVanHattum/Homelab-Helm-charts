@@ -34,3 +34,14 @@ ingress:
 # image.tag has no default, so every render needs it.
 image:
   tag: "4.5.1"
+cronJobs:
+  db-index:
+    schedule: "30 4 * * *"
+    image: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+    command: [psql, -c, "SELECT 1"]
+    env:
+      - name: PGPASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: ci-mailflow-database
+            key: password

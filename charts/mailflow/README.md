@@ -1,6 +1,6 @@
 # mailflow
 
-![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 4.5.1](https://img.shields.io/badge/AppVersion-4.5.1-informational?style=flat-square)
+![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 4.5.1](https://img.shields.io/badge/AppVersion-4.5.1-informational?style=flat-square)
 
 A Helm chart for MailFlow - a self-hosted, unified webmail client
 
@@ -227,6 +227,28 @@ Nothing here deploys PostgreSQL. Point `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER
 `DB_PASSWORD` at one through `backend.env`. From 4.4.0 it also holds the sessions, so it is the
 only thing MailFlow keeps state in.
 
+## Scheduled jobs
+
+`cronJobs` runs extra CronJobs beside MailFlow, for work upstream does not do, such as keeping a
+database index. Empty by default. `env` follows the same rule as `backend.env`: a credential
+(`PGPASSWORD` included) as a plain `value` fails to render.
+
+```yaml
+cronJobs:
+  db-index:
+    schedule: "30 4 * * *"
+    image: ghcr.io/cloudnative-pg/postgresql:<tag>@sha256:<digest>
+    command: [psql, -v, ON_ERROR_STOP=1, -c, "CREATE INDEX CONCURRENTLY IF NOT EXISTS ..."]
+    env:
+      - name: PGPASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: mailflow-database
+            key: password
+```
+
+A new entry first runs at its next `schedule`, not on install.
+
 ## State
 
 Neither the image cache nor Redis claims a PVC.
@@ -262,6 +284,7 @@ so a rollout never runs two of either beside each other.
 | backend.service.type | string | `"ClusterIP"` |  |
 | backend.startupProbe | object | `{"failureThreshold":30,"httpGet":{"path":"/api/health","port":"http"},"periodSeconds":10}` | v4.3.1 reaches `httpServer.listen` only after Redis connects and the migrations, the contact-photo backfill and the credential re-encryption finish (`backend/src/index.js`), so `/api/health` refuses connections for a while on a first install. The kubelet's liveness default (3 x 10 s) would restart the pod mid-migration; this covers 300 s and holds liveness off until it passes once. Set it to `null` to drop the probe. |
 | backend.terminationGracePeriodSeconds | int | `30` | Upstream waits up to 25 s for a send in flight to finish; compose gives it a 30 s `stop_grace_period`. |
+| cronJobs | object | `{}` | Scheduled jobs beside MailFlow, such as database maintenance, keyed by name: each renders the CronJob `<fullname>-<key>`. `schedule` and `image` are required. Also read: `timeZone`, `suspend`, `concurrencyPolicy` (`Forbid`), `backoffLimit` (1), `activeDeadlineSeconds`, `command`, `args`, `env`, `resources`, `podSecurityContext` and `securityContext`. The two security contexts default to non-root, no capabilities and a read-only root filesystem; setting one replaces it whole. `null` drops an entry. |
 | frontend.backendHost | string | `""` | `BACKEND_HOST`. Empty uses this release's backend Service. Never leave it at the image's compose default (`backend`), which resolves to nothing here (upstream #436). |
 | frontend.env | list | `[]` | Environment appended verbatim. `NGINX_TLS`, `TLS_MODE`, `BACKEND_HOST` and `BACKEND_PORT` are the chart's and are rejected here. |
 | frontend.image.repository | string | `"ghcr.io/maathimself/mailflow-frontend"` |  |

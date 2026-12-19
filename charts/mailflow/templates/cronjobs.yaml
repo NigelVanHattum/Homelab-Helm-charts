@@ -1,0 +1,88 @@
+{{- include "mailflow.validate" . }}
+{{- range $name, $job := .Values.cronJobs }}
+{{- if $job }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "mailflow.cronJobName" (dict "root" $ "name" $name) }}
+  labels:
+    {{- include "mailflow.componentLabels" (dict "root" $ "component" "cronjob") | nindent 4 }}
+spec:
+  schedule: {{ required (printf "cronJobs.%s.schedule is required" $name) $job.schedule | quote }}
+  {{- with $job.timeZone }}
+  timeZone: {{ . | quote }}
+  {{- end }}
+  suspend: {{ $job.suspend | default false }}
+  concurrencyPolicy: {{ $job.concurrencyPolicy | default "Forbid" }}
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    metadata:
+      labels:
+        {{- include "mailflow.componentLabels" (dict "root" $ "component" "cronjob") | nindent 8 }}
+    spec:
+      backoffLimit: {{ dig "backoffLimit" 1 $job }}
+      {{- with $job.activeDeadlineSeconds }}
+      activeDeadlineSeconds: {{ . | int64 }}
+      {{- end }}
+      template:
+        metadata:
+          labels:
+            {{- /* Never a workload's component: a Service selector would route to the job's pod. */}}
+            {{- include "mailflow.componentLabels" (dict "root" $ "component" "cronjob") | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          {{- with $.Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- toYaml ($job.podSecurityContext | default (dict "runAsNonRoot" true)) | nindent 12 }}
+          containers:
+            - name: job
+              image: {{ required (printf "cronJobs.%s.image is required: pin it as <repository>:<tag>@sha256:<digest>" $name) $job.image | quote }}
+              imagePullPolicy: {{ $.Values.image.pullPolicy }}
+              securityContext:
+                {{- if $job.securityContext }}
+                {{- toYaml $job.securityContext | nindent 16 }}
+                {{- else }}
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+                seccompProfile:
+                  type: RuntimeDefault
+                {{- end }}
+              {{- with $job.command }}
+              command:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with $job.args }}
+              args:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with $job.env }}
+              env:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with $job.resources }}
+              resources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+          {{- with $.Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $.Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $.Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+{{- end }}
+{{- end }}
