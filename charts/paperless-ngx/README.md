@@ -100,8 +100,9 @@ restores the 2.x behaviour: no `--requirepass`, no credential in the URL.
 Paperless app pod to the broker on `6379`. The app pod is identified by having no
 `app.kubernetes.io/component` label — the same selector reasoning the parsers policy uses — so
 the short-lived `helm test` pod matches it too; that pod connects to the Paperless Service and
-never to Redis. The policy needs a CNI that enforces NetworkPolicy; it is defence in depth
-behind the password, not a replacement for it.
+never to Redis. A `podLabels` entry that sets `app.kubernetes.io/component` therefore locks the
+app pod out of the broker. The policy needs a CNI that enforces NetworkPolicy; it is defence in
+depth behind the password, not a replacement for it.
 
 ## Tika and Gotenberg
 
@@ -221,7 +222,7 @@ worth re-testing paperless-ngx against Gotenberg 9 and dropping the 8.x pin.
 | nameOverride | string | `""` |  |
 | networkPolicy.parsers.enabled | bool | `true` | Restrict ingress to the Tika and Gotenberg pods to the Paperless pod. Needs a CNI that enforces NetworkPolicy; Flannel creates the object and ignores it. |
 | networkPolicy.parsersEgress.enabled | bool | `true` | Deny all egress from the Tika and Gotenberg pods. Converting a document needs no outbound traffic from either, and both parse attacker-authored files, so neither gets a destination — DNS included. This also covers the outbound paths Gotenberg's own `--libreoffice-*` filters do not see. Needs a CNI that enforces NetworkPolicy. |
-| networkPolicy.redis.enabled | bool | `true` | Restrict ingress to the Redis broker to the Paperless app pod, on 6379. Needs a CNI that enforces NetworkPolicy. |
+| networkPolicy.redis.enabled | bool | `true` | Restrict ingress to the Redis broker to the Paperless app pod, on 6379. The app pod is selected by the absence of an `app.kubernetes.io/component` label, so a `podLabels` entry that sets that key locks the app out of the broker. Needs a CNI that enforces NetworkPolicy. |
 | nodeSelector | object | `{}` |  |
 | paperless.authentik.allowSignups | bool | `true` |  |
 | paperless.authentik.applicationSlug | string | `""` |  |

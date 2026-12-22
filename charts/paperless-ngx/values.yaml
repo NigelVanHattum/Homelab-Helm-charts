@@ -306,8 +306,10 @@ networkPolicy:
     # `--libreoffice-*` filters do not see. Needs a CNI that enforces NetworkPolicy.
     enabled: true
   redis:
-    # -- Restrict ingress to the Redis broker to the Paperless app pod, on 6379. Needs a CNI
-    # that enforces NetworkPolicy.
+    # -- Restrict ingress to the Redis broker to the Paperless app pod, on 6379. The app pod is
+    # selected by the absence of an `app.kubernetes.io/component` label, so a `podLabels` entry
+    # that sets that key locks the app out of the broker. Needs a CNI that enforces
+    # NetworkPolicy.
     enabled: true
 
 nodeSelector: {}
