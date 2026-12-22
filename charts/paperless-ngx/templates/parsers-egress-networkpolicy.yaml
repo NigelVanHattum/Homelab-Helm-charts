@@ -1,0 +1,29 @@
+{{- $parsers := list }}
+{{- if .Values.paperless.tika.enabled }}{{ $parsers = append $parsers (include "paperless-ngx.parserName" (dict "root" . "chart" "tika")) }}{{ end }}
+{{- if .Values.paperless.gotenberg.enabled }}{{ $parsers = append $parsers (include "paperless-ngx.parserName" (dict "root" . "chart" "gotenberg")) }}{{ end }}
+{{- if and .Values.networkPolicy.parsersEgress.enabled $parsers }}
+{{- /*
+Converting a document needs no outbound traffic from either parser, so they get
+none: `policyTypes: [Egress]` with no rules denies every destination, DNS
+included. Replies to a connection Paperless opened are conntracked, not egress.
+Needs a CNI that enforces NetworkPolicy.
+*/ -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "paperless-ngx.fullname" . }}-parsers-egress
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "paperless-ngx.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          {{- toYaml $parsers | nindent 10 }}
+  policyTypes:
+    - Egress
+{{- end }}

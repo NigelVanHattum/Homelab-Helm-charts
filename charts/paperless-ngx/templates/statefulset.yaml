@@ -182,8 +182,19 @@ spec:
                   name: {{ include "paperless-ngx.secretName" . }}
                   key: {{ include "paperless-ngx.secretKey" (dict "root" . "key" "dbPassword") }}
 {{- end }}
+{{- if .Values.paperless.redis.auth.enabled }}
+            {{- /* Must precede PAPERLESS_REDIS: $(VAR) only expands from env defined earlier in this list. */}}
+            - name: PAPERLESS_REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "paperless-ngx.secretName" . }}
+                  key: {{ include "paperless-ngx.secretKey" (dict "root" . "key" "redisPassword") }}
+            - name: PAPERLESS_REDIS
+              value: redis://:$(PAPERLESS_REDIS_PASSWORD)@{{ include "paperless-ngx.fullname" . }}-redis:6379
+{{- else }}
             - name: PAPERLESS_REDIS
               value: redis://{{ include "paperless-ngx.fullname" . }}-redis:6379
+{{- end }}
 {{- if .Values.paperless.tika.enabled }}
             - name: PAPERLESS_TIKA_ENABLED
               value: "true"

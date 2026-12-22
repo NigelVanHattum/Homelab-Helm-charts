@@ -1,0 +1,128 @@
+suite: redis auth
+release:
+  name: paperless-ngx
+  namespace: paperless-ngx
+# image tags have no default and fail the render when empty.
+set:
+  image.tag: "3.5.1"
+  paperless.redis.image.tag: "7.4.12-alpine3.21"
+  paperless.redis.image.digest: "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f"
+  paperless.redis.password: "testredispassword"
+  gotenberg.image.tag: "8.40.0"
+  gotenberg.image.digest: "sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"
+  tika.image.tag: "3.3.3.0-full@sha256:6ef30abd65df4b6c478907904099d0245bdb0e0686f94fb9bc7493558442bb74"
+tests:
+  # The broker holds every Celery task and the cache, and any pod in the namespace can open a
+  # connection to it. `--requirepass` is what makes that connection useless without the password.
+  - it: starts the broker with requirepass by default
+    templates:
+      - templates/redis-deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].command
+          content: --requirepass
+      - contains:
+          path: spec.template.spec.containers[0].command
+          content: $(REDIS_PASSWORD)
+
+  - it: takes the broker password from a secretKeyRef, never a literal value
+    templates:
+      - templates/redis-deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-ngx
+                  key: redis-password
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].command[*]
+          pattern: testredispassword
+
+  - it: keeps the password out of the paperless url and reads it from the same secret
+    templates:
+      - templates/statefulset.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_REDIS
+            value: redis://:$(PAPERLESS_REDIS_PASSWORD)@paperless-ngx-redis:6379
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PAPERLESS_REDIS_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: paperless-ngx
+                key: redis-password
+
+  # Kubernetes expands $(VAR) in an env value only from a variable defined earlier in the list,
+  # so a PAPERLESS_REDIS_PASSWORD placed after PAPERLESS_REDIS leaves the literal `$(...)` in
+  # the URL and Paperless authenticates with that string.
+  - it: defines PAPERLESS_REDIS_PASSWORD before PAPERLESS_REDIS
+    templates:
+      - templates/statefulset.yaml
+    asserts:
+      # Fixed indices on purpose: nothing else expresses "before" here, and an env var inserted
+      # above these two has to move them or fail this assertion.
+      - equal:
+          path: spec.template.spec.containers[0].env[11].name
+          value: PAPERLESS_REDIS_PASSWORD
+      - equal:
+          path: spec.template.spec.containers[0].env[12].name
+          value: PAPERLESS_REDIS
+
+  - it: writes the broker password into the chart's own Secret
+    templates:
+      - templates/secret.yaml
+    asserts:
+      - exists:
+          path: data.redis-password
+
+  - it: reads the broker password from an external Secret's key when one is set
+    templates:
+      - templates/redis-deployment.yaml
+    set:
+      paperless.existingSecret: paperless-external
+      paperless.existingSecretKeys.redisPassword: broker-pass
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[0].valueFrom.secretKeyRef
+          value:
+            name: paperless-external
+            key: broker-pass
+
+  # An empty `--requirepass` disables auth in Redis, so a missing password has to fail the
+  # render rather than deploy a broker that looks authenticated and is not.
+  - it: fails the render when auth is on and no password is set
+    templates:
+      - templates/secret.yaml
+    set:
+      paperless.redis.password: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "paperless.redis.password is required"
+
+  - it: needs no password of its own when an external Secret holds it
+    templates:
+      - templates/statefulset.yaml
+    set:
+      paperless.redis.password: ""
+      paperless.existingSecret: paperless-external
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: starts the broker without requirepass when auth is off
+    templates:
+      - templates/redis-deployment.yaml
+    set:
+      paperless.redis.auth.enabled: false
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].command
+          content: --requirepass
+      - notExists:
+          path: spec.template.spec.containers[0].env
