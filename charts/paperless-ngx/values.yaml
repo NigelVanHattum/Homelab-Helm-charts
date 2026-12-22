@@ -34,6 +34,10 @@ paperless:
     # -- Key holding `PAPERLESS_DBPASS`. Not read when `paperless.database.enabled` is true —
     # that path takes the password from the PostgreSQL subchart's own Secret.
     dbPassword: db-password
+    # -- Key holding the Redis broker's password, read by both the broker and Paperless. Only
+    # read when `paperless.redis.auth.enabled` is true. The value must be URL-safe
+    # (alphanumeric): it is interpolated into the `PAPERLESS_REDIS` URL.
+    redisPassword: redis-password
     # -- Key holding the complete `PAPERLESS_SOCIALACCOUNT_PROVIDERS` JSON document, client id,
     # client secret and `server_url` included. Only read when `paperless.authentik.enabled` is
     # true, and then `paperless.authentik.clientId`, `clientSecret`, `domain`,
@@ -139,6 +143,17 @@ paperless:
       digest: ""
       # -- Pull policy for the Redis image.
       pullPolicy: IfNotPresent
+    auth:
+      # -- Start the broker with `--requirepass` and authenticate Paperless against it. A broker
+      # any pod in the namespace can reach should require auth: without it, anything that can
+      # open a connection reads, rewrites and deletes every queued task and the whole cache.
+      enabled: true
+    # -- Password for the broker, written to the chart's Secret and read back by both pods
+    # through `secretKeyRef`. Required when `paperless.redis.auth.enabled` is true and
+    # `paperless.existingSecret` is empty; with an external Secret the value lives there under
+    # `paperless.existingSecretKeys.redisPassword` instead. Must be URL-safe (alphanumeric): it
+    # is interpolated into the `PAPERLESS_REDIS` URL.
+    password: ""
 
   # Authentik SSO configuration
   authentik:
@@ -283,6 +298,16 @@ networkPolicy:
   parsers:
     # -- Restrict ingress to the Tika and Gotenberg pods to the Paperless pod. Needs a CNI that
     # enforces NetworkPolicy; Flannel creates the object and ignores it.
+    enabled: true
+  parsersEgress:
+    # -- Deny all egress from the Tika and Gotenberg pods. Converting a document needs no
+    # outbound traffic from either, and both parse attacker-authored files, so neither gets a
+    # destination — DNS included. This also covers the outbound paths Gotenberg's own
+    # `--libreoffice-*` filters do not see. Needs a CNI that enforces NetworkPolicy.
+    enabled: true
+  redis:
+    # -- Restrict ingress to the Redis broker to the Paperless app pod, on 6379. Needs a CNI
+    # that enforces NetworkPolicy.
     enabled: true
 
 nodeSelector: {}

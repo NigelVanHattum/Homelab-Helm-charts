@@ -30,6 +30,16 @@ spec:
             - "no"
             - --save
             - ""
+{{- if .Values.paperless.redis.auth.enabled }}
+            - --requirepass
+            - $(REDIS_PASSWORD)
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "paperless-ngx.secretName" . }}
+                  key: {{ include "paperless-ngx.secretKey" (dict "root" . "key" "redisPassword") }}
+{{- end }}
           resources:
             requests:
               memory: 64Mi

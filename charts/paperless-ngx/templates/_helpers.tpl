@@ -73,6 +73,7 @@ default names; paperless.existingSecretKeys only overrides them for an external 
   "adminPassword" "admin-password"
   "secretKey" "secret-key"
   "dbPassword" "db-password"
+  "redisPassword" "redis-password"
   "socialaccountProviders" "socialaccount-providers" -}}
 {{- $default := get $defaults .key -}}
 {{- if .root.Values.paperless.existingSecret -}}
