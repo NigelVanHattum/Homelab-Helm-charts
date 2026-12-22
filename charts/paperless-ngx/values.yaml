@@ -314,6 +314,18 @@ gotenberg:
     # page and nothing else: no tracking pixels, no remote script or media, no cluster-internal
     # fetch. Same value as upstream's `docker-compose.*-tika.yml`.
     allowList: "^file:///tmp/.*"
+  libreOffice:
+    # -- Reject LibreOffice outbound fetches resolving to a non-public IP. Paperless converts
+    # attacker-authored Office documents here, and an OOXML/RTF/ODF file can link external
+    # content that LibreOffice fetches itself (OOXML `TargetMode="External"`, RTF
+    # `INCLUDEPICTURE`, Calc external data), so those fetches must not reach cluster addresses.
+    denyPrivateIps: true
+    # -- Reject LibreOffice outbound fetches resolving to a public IP. Converting a document
+    # needs no network, and a fetch that does leave confirms processing to whoever authored the
+    # document, so egress stays off entirely, as it is for Chromium above.
+    denyPublicIps: true
+    # `gotenberg.libreOffice.allowList` stays unset on purpose: a URL it matches skips both
+    # IP-class checks above.
 
 # Values forwarded to the tika subchart (rendered only when
 # `paperless.tika.enabled` is true).

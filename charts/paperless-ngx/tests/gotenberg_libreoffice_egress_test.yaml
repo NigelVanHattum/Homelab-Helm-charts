@@ -1,0 +1,44 @@
+suite: gotenberg libreoffice egress
+release:
+  name: paperless-ngx
+  namespace: paperless-ngx
+templates:
+  - charts/gotenberg/templates/deployment.yaml
+# image tags have no default and fail the render when empty.
+set:
+  image.tag: "3.5.1"
+  paperless.redis.image.tag: "7.4.12-alpine3.21"
+  paperless.redis.image.digest: "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f"
+  gotenberg.image.tag: "8.40.0"
+  gotenberg.image.digest: "sha256:53073e798c8ef39ea2187e44cb67bab77894ea2509100b94c4fe3b461f7b2996"
+  tika.image.tag: "3.3.3.0-full@sha256:6ef30abd65df4b6c478907904099d0245bdb0e0686f94fb9bc7493558442bb74"
+tests:
+  # LibreOffice converts attacker-authored Office documents and fetches the external content
+  # they link through Gotenberg's forward proxy. Both IP classes denied and no allow-list
+  # leaves no destination the proxy accepts.
+  - it: denies both IP classes for libreoffice outbound fetches by default
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --libreoffice-deny-private-ips
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --libreoffice-deny-public-ips
+
+  - it: sets no libreoffice allow-list by default, which would bypass both
+    asserts:
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].args[*]
+          pattern: ^--libreoffice-allow-list=
+
+  - it: takes the libreoffice egress flags from values
+    set:
+      gotenberg.libreOffice.denyPrivateIps: false
+      gotenberg.libreOffice.denyPublicIps: false
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --libreoffice-deny-private-ips
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --libreoffice-deny-public-ips

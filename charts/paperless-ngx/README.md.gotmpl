@@ -74,6 +74,25 @@ Both default to `enabled: true` and deploy as subcharts. Neither authenticates c
 `networkPolicy.parsers.enabled` (default `true`) renders a NetworkPolicy that admits only the
 Paperless pod to them. Set it to `false` if another workload needs the parsers.
 
+### Gotenberg egress
+
+The NetworkPolicy above only restricts traffic *to* the parsers. Gotenberg itself converts
+uploaded documents, and those documents choose the URLs it fetches: `.eml` HTML in Chromium,
+and external content linked from an OOXML, RTF or ODF file in LibreOffice (OOXML
+`TargetMode="External"`, RTF `INCLUDEPICTURE`, Calc external data). LibreOffice resolves those
+in its own libcurl, which is why Gotenberg 8.32.0 put a forward proxy in front of it
+([CVE-2026-42591](https://nvd.nist.gov/vuln/detail/CVE-2026-42591)) and added four flags that
+default permissive.
+
+This chart denies both IP classes — `gotenberg.libreOffice.denyPrivateIps` and
+`denyPublicIps`, with no allow-list — so the proxy answers `403` to every destination:
+no cluster-internal fetch, no tracking pixel, nothing leaving the namespace. Converting a
+document needs no network. A document that links remote content renders with that content
+missing, which is the same result LibreOffice's own `BlockUntrustedRefererLinks` produces for
+an uploaded file. Set either value to `false` to let those fetches through, or set
+`gotenberg.libreOffice.allowList` to a terminated pattern (`^https?://internal\.svc(:|/|$)`) —
+a URL it matches skips both checks.
+
 ### Why Gotenberg stays on 8.x
 
 `gotenberg.image.tag` is pinned to the last 8.x release. Gotenberg 9 moves
