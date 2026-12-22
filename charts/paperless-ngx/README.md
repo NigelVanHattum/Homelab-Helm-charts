@@ -1,6 +1,6 @@
 # paperless-ngx
 
-![Version: 3.0.0](https://img.shields.io/badge/Version-3.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
+![Version: 3.1.0](https://img.shields.io/badge/Version-3.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
 
 A Helm chart for Paperless-ngx - A community-supported open-source document management system
 
@@ -78,11 +78,15 @@ reachable from any pod in the namespace, so `paperless.redis.auth.enabled` (defa
 starts it with `--requirepass` and authenticates Paperless against it. Without auth, anything
 that can open a connection reads, rewrites and deletes the queue and the cache.
 
-The password is never a value in the pod spec. `redis-server` takes it as
-`--requirepass $(REDIS_PASSWORD)` and Paperless as
-`redis://:$(PAPERLESS_REDIS_PASSWORD)@<release>-redis:6379`; both variables come from the same
-Secret key through `secretKeyRef` (`redis-password`, see **Secrets** above), and Kubernetes
-expands `$(…)` in the container. Two consequences:
+The password is never a value in the pod spec. The broker starts through `sh -c`, which checks
+`$REDIS_PASSWORD` is non-empty and then `exec`s `redis-server … --requirepass "$REDIS_PASSWORD"`;
+Paperless takes it as `redis://:$(PAPERLESS_REDIS_PASSWORD)@<release>-redis:6379`. Both variables
+come from the same Secret key through `secretKeyRef` (`redis-password`, see **Secrets** above) —
+Kubernetes expands `$(…)` in the app's env value, the shell expands `$REDIS_PASSWORD` in the
+broker. The guard is there because `required` only covers the Secret this chart renders: an
+external Secret whose `redis-password` key is empty would otherwise start the broker with
+`--requirepass ""`, which is no password at all, and Paperless would connect over `redis://:@…`
+without an error anywhere. Two consequences:
 
 - **The password must be URL-safe — alphanumeric is the safe choice.** It sits inside a URL, so
   `@`, `:`, `/`, `#`, `?` and `%` change where Paperless connects or what it sends.
@@ -95,6 +99,23 @@ rather than starting a broker that looks authenticated and is not (an empty `--r
 disables auth in Redis). With `paperless.existingSecret` set, the value comes from that Secret
 instead and `paperless.redis.password` is unused. Setting `paperless.redis.auth.enabled: false`
 restores the 2.x behaviour: no `--requirepass`, no credential in the URL.
+
+### Rotating the password
+
+Both pods read the password once, at pod start, through `secretKeyRef`. Changing the key alone
+changes nothing in either pod spec, so neither rolls, and a release where only one of them
+restarts leaves the app with a password the broker does not accept (`WRONGPASS`) until the other
+one does too.
+
+On the inline path the chart handles it: both pod templates carry a `checksum/secret` annotation
+over the Secret's contents, so a new `paperless.redis.password` rolls the app pod and the broker
+in the same release. The annotation is a SHA-256 digest of the rendered Secret data and never
+the values themselves.
+
+On the external path the chart renders no Secret, cannot see the key, and adds no checksum. Roll
+both pods yourself in the release that rotates the key: an annotation under
+`paperless.redis.podAnnotations` for the broker and one under `podAnnotations` for the app pod —
+any value that changes, for instance `rollout/credentials: <the rotation's date or id>`.
 
 `networkPolicy.redis.enabled` (default `true`) renders a NetworkPolicy that admits only the
 Paperless app pod to the broker on `6379`. The app pod is identified by having no
@@ -282,6 +303,7 @@ worth re-testing paperless-ngx against Gotenberg 9 and dropping the 8.x pin.
 | paperless.redis.image.repository | string | `"redis"` | Redis image repository for the broker this chart deploys. |
 | paperless.redis.image.tag | string | `""` | Required, no default: a patch release, never a moving `7-alpine`. |
 | paperless.redis.password | string | `""` | Password for the broker, written to the chart's Secret and read back by both pods through `secretKeyRef`. Required when `paperless.redis.auth.enabled` is true and `paperless.existingSecret` is empty; with an external Secret the value lives there under `paperless.existingSecretKeys.redisPassword` instead. Must be URL-safe (alphanumeric): it is interpolated into the `PAPERLESS_REDIS` URL. |
+| paperless.redis.podAnnotations | object | `{}` | Annotations on the Redis pod template. The broker reads the password once, at pod start, so rotating it in an external Secret only reaches the broker when the pod rolls: change an annotation here in the same release that changes the password. With the chart's own Secret a `checksum/secret` annotation is added here and on the app pod, and rolls both for you. |
 | paperless.tika.enabled | bool | `true` |  |
 | paperless.tika.url | string | `""` |  |
 | podAnnotations | object | `{}` |  |
