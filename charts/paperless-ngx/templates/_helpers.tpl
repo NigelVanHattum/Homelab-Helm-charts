@@ -84,6 +84,27 @@ default names; paperless.existingSecretKeys only overrides them for an external 
 {{- end }}
 
 {{/*
+The `data` block of the Secret this chart renders. A partial on purpose: the pods checksum it to
+roll when a credential changes, and a template in templates/ cannot be included from another one
+under helm-unittest's per-template rendering. Only ever rendered into the Secret itself or piped
+into sha256sum - never into a pod spec.
+*/}}
+{{- define "paperless-ngx.secretData" -}}
+admin-password: {{ .Values.paperless.env.PAPERLESS_ADMIN_PASSWORD | b64enc | quote }}
+secret-key: {{ .Values.paperless.env.PAPERLESS_SECRET_KEY | b64enc | quote }}
+{{- if not .Values.paperless.database.enabled }}
+db-password: {{ .Values.paperless.database.password | b64enc | quote }}
+{{- end }}
+{{- if .Values.paperless.redis.auth.enabled }}
+redis-password: {{ .Values.paperless.redis.password | b64enc | quote }}
+{{- end }}
+{{- if .Values.paperless.authentik.enabled }}
+authentik-client-secret: {{ .Values.paperless.authentik.clientSecret | b64enc | quote }}
+socialaccount-providers: {{ include "paperless-ngx.socialaccountProviders" . | b64enc | quote }}
+{{- end }}
+{{- end }}
+
+{{/*
 The PAPERLESS_SOCIALACCOUNT_PROVIDERS document. It carries the OIDC client secret, so it
 only ever goes into a Secret - never into an env value in the pod spec.
 */}}

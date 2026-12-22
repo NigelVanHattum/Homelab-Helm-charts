@@ -104,7 +104,11 @@ spec:
       {{- include "paperless-ngx.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
+      {{- $appAnnotations := merge (dict) (.Values.podAnnotations | default dict) }}
+      {{- if not .Values.paperless.existingSecret }}
+      {{- $_ := set $appAnnotations "checksum/secret" (include "paperless-ngx.secretData" . | sha256sum) }}
+      {{- end }}
+      {{- with $appAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
