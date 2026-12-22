@@ -120,7 +120,7 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-            name: PAPERLESS_GOTENBERG_ENDPOINT
+            name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
             value: http://paperless-ngx-gotenberg:80
 
   - it: follows a non-default gotenberg Service port
@@ -132,7 +132,7 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-            name: PAPERLESS_GOTENBERG_ENDPOINT
+            name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
             value: http://paperless-ngx-gotenberg:8080
 
   # The subchart Services are named after the release, not this chart's fullname.
@@ -150,7 +150,7 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-            name: PAPERLESS_GOTENBERG_ENDPOINT
+            name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
             value: http://docs-gotenberg:80
 
   - it: follows subchart nameOverride and fullnameOverride
@@ -170,7 +170,7 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
-            name: PAPERLESS_GOTENBERG_ENDPOINT
+            name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
             value: http://gb:80
 
   # ---- Authentik OIDC ----
@@ -274,5 +274,5 @@ tests:
       - notContains:
           path: spec.template.spec.containers[0].env
           content:
-            name: PAPERLESS_GOTENBERG_ENDPOINT
+            name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
             value: http://paperless-ngx-gotenberg:80
