@@ -85,13 +85,28 @@ in its own libcurl, which is why Gotenberg 8.32.0 put a forward proxy in front o
 default permissive.
 
 This chart denies both IP classes — `gotenberg.libreOffice.denyPrivateIps` and
-`denyPublicIps`, with no allow-list — so the proxy answers `403` to every destination:
-no cluster-internal fetch, no tracking pixel, nothing leaving the namespace. Converting a
+`denyPublicIps`, with no allow-list — so the proxy answers `403` to every destination it sees:
+no cluster-internal fetch and no tracking pixel from a document's linked content. Converting a
 document needs no network. A document that links remote content renders with that content
 missing, which is the same result LibreOffice's own `BlockUntrustedRefererLinks` produces for
 an uploaded file. Set either value to `false` to let those fetches through, or set
 `gotenberg.libreOffice.allowList` to a terminated pattern (`^https?://internal\.svc(:|/|$)`) —
 a URL it matches skips both checks.
+
+These flags only cover what the proxy sees, which is LibreOffice's own UCB and libcurl
+fetches. Two outbound paths on 8.x go around them and no 8.x release fixes either:
+
+- [GHSA-3v3v-7mvv-p8cw](https://github.com/gotenberg/gotenberg/security/advisories/GHSA-3v3v-7mvv-p8cw)
+  (critical, CVSS 9.0, v8 through 8.40.0, fixed in 9.11.1). A signed document makes NSS fetch
+  the signer certificate's `caIssuers` URL. That request ignores the proxy configuration and
+  `http_proxy`, so no `--libreoffice-*` filter applies to it, and NSS does not strip CR/LF from
+  the URL, which allows header injection against an unauthenticated internal service.
+- [GHSA-f6qc-32f9-m9cq](https://github.com/gotenberg/gotenberg/security/advisories/GHSA-f6qc-32f9-m9cq)
+  (moderate, CVSS 5.8, v8 through 8.40.0, fixed in 9.13.0). A second SSRF path out of an
+  untrusted `.docx`, reproduced upstream on 9.11.1 — that is, with the filters present.
+
+Both stay open until the chart can move to Gotenberg 9; see below for why it cannot yet. Treat
+the two flags as narrowing the LibreOffice fetch surface, not as closing Gotenberg's egress.
 
 ### Why Gotenberg stays on 8.x
 
@@ -101,10 +116,11 @@ a URL it matches skips both checks.
 [`gotenberg-client`](https://github.com/stumpylog/gotenberg-client), pinned `~=1.0`, which only
 speaks the 8.x API, so Gotenberg 9 breaks `.eml` merging and Office conversion.
 
-The 8.x image still carries Chromium criticals that are fixed only in Gotenberg 9.10.0+. Until
-the chart can move, `gotenberg.chromium.disableJavaScript` and `gotenberg.chromium.allowList`
-keep Chromium from running script or fetching anything except the uploaded file. That is a
-mitigation, not a fix.
+The 8.x image still carries Chromium criticals that are fixed only in Gotenberg 9.10.0+, plus
+the two LibreOffice SSRF advisories above. Until the chart can move,
+`gotenberg.chromium.disableJavaScript` and `gotenberg.chromium.allowList` keep Chromium from
+running script or fetching anything except the uploaded file, and the two `libreOffice` deny
+flags narrow the LibreOffice fetch surface. Those are mitigations, not fixes.
 
 Upstream state, checked 2026-12-02: no Gotenberg 9 work is in progress.
 
