@@ -1,6 +1,6 @@
 # paperless-ngx
 
-![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
+![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.5.1](https://img.shields.io/badge/AppVersion-3.5.1-informational?style=flat-square)
 
 A Helm chart for Paperless-ngx - A community-supported open-source document management system
 
@@ -73,6 +73,25 @@ Both default to `enabled: true` and deploy as subcharts. Neither authenticates c
 `networkPolicy.parsers.enabled` (default `true`) renders a NetworkPolicy that admits only the
 Paperless pod to them. Set it to `false` if another workload needs the parsers.
 
+### Gotenberg egress
+
+The NetworkPolicy above only restricts traffic *to* the parsers. Gotenberg itself converts
+uploaded documents, and those documents choose the URLs it fetches: `.eml` HTML in Chromium,
+and external content linked from an OOXML, RTF or ODF file in LibreOffice (OOXML
+`TargetMode="External"`, RTF `INCLUDEPICTURE`, Calc external data). LibreOffice resolves those
+in its own libcurl, which is why Gotenberg 8.32.0 put a forward proxy in front of it
+([CVE-2026-42591](https://nvd.nist.gov/vuln/detail/CVE-2026-42591)) and added four flags that
+default permissive.
+
+This chart denies both IP classes — `gotenberg.libreOffice.denyPrivateIps` and
+`denyPublicIps`, with no allow-list — so the proxy answers `403` to every destination:
+no cluster-internal fetch, no tracking pixel, nothing leaving the namespace. Converting a
+document needs no network. A document that links remote content renders with that content
+missing, which is the same result LibreOffice's own `BlockUntrustedRefererLinks` produces for
+an uploaded file. Set either value to `false` to let those fetches through, or set
+`gotenberg.libreOffice.allowList` to a terminated pattern (`^https?://internal\.svc(:|/|$)`) —
+a URL it matches skips both checks.
+
 ### Why Gotenberg stays on 8.x
 
 `gotenberg.image.tag` is pinned to the last 8.x release. Gotenberg 9 moves
@@ -120,6 +139,8 @@ worth re-testing paperless-ngx against Gotenberg 9 and dropping the 8.x pin.
 | gotenberg.chromium.disableJavaScript | bool | `true` | Disable JavaScript in Chromium. Paperless renders attacker-authored `.eml` HTML here, and the pinned 8.x image carries unpatched Chromium criticals (fixed only in Gotenberg 9), so scripting stays off. Paperless' own mail template is static HTML; upstream's `docker-compose.*-tika.yml` sets the same flag. |
 | gotenberg.image.digest | string | `""` | Multi-arch index digest for `gotenberg.image.tag`. Update both together. |
 | gotenberg.image.tag | string | `""` | Required when `paperless.gotenberg.enabled`, no default: the subchart's appVersion is not used. Stay on 8.x: Gotenberg 9 (subchart 2.x) moves `/forms/pdfengines/*` to `/forms/pdf/*` (404) and renames the LibreOffice `pdfa` form field to `nativePdfa` (400). paperless-ngx 3.5.1 pins `gotenberg-client~=1.0`, which sends the Gotenberg 8 route and field, so Gotenberg 9 breaks `.eml` merge and Office conversion. |
+| gotenberg.libreOffice.denyPrivateIps | bool | `true` | Reject LibreOffice outbound fetches resolving to a non-public IP. Paperless converts attacker-authored Office documents here, and an OOXML/RTF/ODF file can link external content that LibreOffice fetches itself (OOXML `TargetMode="External"`, RTF `INCLUDEPICTURE`, Calc external data), so those fetches must not reach cluster addresses. |
+| gotenberg.libreOffice.denyPublicIps | bool | `true` | Reject LibreOffice outbound fetches resolving to a public IP. Converting a document needs no network, and a fetch that does leave confirms processing to whoever authored the document, so egress stays off entirely, as it is for Chromium above. |
 | httpRoute | object | `{"annotations":{},"enabled":false,"hostnames":["chart-example.local"],"parentRefs":[{"name":"gateway","sectionName":"http"}],"rules":[{"matches":[{"path":{"type":"PathPrefix","value":"/headers"}}]}]}` | Expose the service via gateway-api HTTPRoute Requires Gateway API resources and suitable controller installed within the cluster (see: https://gateway-api.sigs.k8s.io/guides/) |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"ghcr.io/paperless-ngx/paperless-ngx"` |  |
