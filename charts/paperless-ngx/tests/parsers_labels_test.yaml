@@ -33,7 +33,7 @@ tests:
           path: spec.template.spec.containers[0].ports[0].name
           value: http
 
-  # PAPERLESS_GOTENBERG_ENDPOINT defaults to port 80; HOMAAA-719 was it naming 3000.
+  # PAPERLESS_TIKA_GOTENBERG_ENDPOINT defaults to port 80; HOMAAA-719 was it naming 3000.
   - it: gotenberg Service listens on 80
     templates:
       - charts/gotenberg/templates/service.yaml
