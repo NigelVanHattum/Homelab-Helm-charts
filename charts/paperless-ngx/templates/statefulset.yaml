@@ -206,7 +206,7 @@ spec:
               value: {{ .Values.paperless.tika.url | default (printf "http://%s:%v" (include "paperless-ngx.parserFullname" (dict "root" . "chart" "tika")) (dig "service" "port" 9998 .Values.tika)) }}
 {{- end }}
 {{- if .Values.paperless.gotenberg.enabled }}
-            - name: PAPERLESS_GOTENBERG_ENDPOINT
+            - name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
               {{- /* The subchart Service listens on service.port (80), not the container's 3000. */}}
               value: {{ .Values.paperless.gotenberg.url | default (printf "http://%s:%v" (include "paperless-ngx.parserFullname" (dict "root" . "chart" "gotenberg")) (dig "service" "port" 80 .Values.gotenberg)) }}
 {{- end }}
