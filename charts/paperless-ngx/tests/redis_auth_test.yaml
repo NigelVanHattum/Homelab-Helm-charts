@@ -18,12 +18,12 @@ tests:
     templates:
       - templates/redis-deployment.yaml
     asserts:
-      - contains:
-          path: spec.template.spec.containers[0].command
-          content: --requirepass
-      - contains:
-          path: spec.template.spec.containers[0].command
-          content: $(REDIS_PASSWORD)
+      - equal:
+          path: spec.template.spec.containers[0].command[0]
+          value: sh
+      - matchRegex:
+          path: spec.template.spec.containers[0].command[2]
+          pattern: 'exec redis-server .*--requirepass "\$REDIS_PASSWORD"'
 
   - it: takes the broker password from a secretKeyRef, never a literal value
     templates:
@@ -38,7 +38,7 @@ tests:
                   name: paperless-ngx
                   key: redis-password
       - notMatchRegex:
-          path: spec.template.spec.containers[0].command[*]
+          path: spec.template.spec.containers[0].command[2]
           pattern: testredispassword
 
   - it: keeps the password out of the paperless url and reads it from the same secret

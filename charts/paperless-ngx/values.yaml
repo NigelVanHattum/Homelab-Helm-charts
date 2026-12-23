@@ -154,6 +154,11 @@ paperless:
     # `paperless.existingSecretKeys.redisPassword` instead. Must be URL-safe (alphanumeric): it
     # is interpolated into the `PAPERLESS_REDIS` URL.
     password: ""
+    # -- Annotations on the Redis pod template. The broker reads the password once, at pod start,
+    # so rotating it in an external Secret only reaches the broker when the pod rolls: change an
+    # annotation here in the same release that changes the password. With the chart's own Secret
+    # a `checksum/secret` annotation is added here and on the app pod, and rolls both for you.
+    podAnnotations: {}
 
   # Authentik SSO configuration
   authentik:

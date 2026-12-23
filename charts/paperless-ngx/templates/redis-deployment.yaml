@@ -12,6 +12,14 @@ spec:
       app.kubernetes.io/component: redis
   template:
     metadata:
+      {{- $redisAnnotations := merge (dict) (.Values.paperless.redis.podAnnotations | default dict) }}
+      {{- if not .Values.paperless.existingSecret }}
+      {{- $_ := set $redisAnnotations "checksum/secret" (include "paperless-ngx.secretData" . | sha256sum) }}
+      {{- end }}
+      {{- with $redisAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       labels:
         {{- include "paperless-ngx.labels" . | nindent 8 }}
         app.kubernetes.io/component: redis
@@ -24,21 +32,30 @@ spec:
           ports:
             - containerPort: 6379
               name: redis
-          command:
-            - redis-server
-            - --appendonly
-            - "no"
-            - --save
-            - ""
 {{- if .Values.paperless.redis.auth.enabled }}
-            - --requirepass
-            - $(REDIS_PASSWORD)
+          # `sh -c` guard on purpose: an empty key in an external Secret would start the broker with `--requirepass ""`, which is no password at all.
+          command:
+            - sh
+            - -c
+            - |
+              if [ -z "$REDIS_PASSWORD" ]; then
+                echo "redis: REDIS_PASSWORD is empty, refusing to start: paperless.redis.auth.enabled needs a non-empty password" >&2
+                exit 1
+              fi
+              exec redis-server --appendonly no --save "" --requirepass "$REDIS_PASSWORD"
           env:
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ include "paperless-ngx.secretName" . }}
                   key: {{ include "paperless-ngx.secretKey" (dict "root" . "key" "redisPassword") }}
+{{- else }}
+          command:
+            - redis-server
+            - --appendonly
+            - "no"
+            - --save
+            - ""
 {{- end }}
           resources:
             requests:
